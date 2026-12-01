@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="202612010253">
+<meta name="app-version" content="202612010259">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Easy Mapping</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,9 +33,10 @@ header{padding:18px 20px 12px;display:flex;align-items:center;gap:12px}
 header .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--blue2),var(--blue) 55%,#006fa0);display:grid;place-items:center;font-weight:700;font-size:16px;color:#fff;box-shadow:0 6px 20px rgba(0,159,223,.45)}
 header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.2px}
 header small{display:block;color:var(--muted);font-size:11.5px;font-weight:500;letter-spacing:.2px;margin-top:1px}
-#tabs{display:flex;gap:2px;margin:0 16px 4px;padding:4px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px}
+#tabs{display:flex;gap:2px;margin:0 16px 4px;padding:4px;overflow-x:auto;scrollbar-width:none;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px}
 #tabs button{flex:1 1 auto;white-space:nowrap;letter-spacing:-.1px;border:0;background:transparent;padding:8px 3px;font:inherit;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;border-radius:9px;transition:all .2s}
 #tabs button:hover{color:var(--text)}
+@media (max-width:440px){ #tabs button{font-size:10.5px;padding:8px 2px} }
 #tabs button.on{background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(0,159,223,.45)}
 .pane{display:none;overflow:auto;flex:1;padding:14px 16px 22px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
 .pane.on{display:block;animation:fade .25s ease}
@@ -158,6 +159,15 @@ body.snapping #snapbtn{display:none}
 .linkrow a{color:var(--blue2);font-weight:600;text-decoration:none;font-size:12px}
 .salegrid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
 .lyr.dis{opacity:.45}
+.dbrec{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:8px 0;background:rgba(255,255,255,.03)}
+.dbrec .h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
+.dbrec .h span.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbrec .t{font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;color:#fff;flex:none}
+.dbrec .m{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+.dbrec .m b{color:var(--text);font-weight:600}
+.dbfil{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.dbfil button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.dbfil button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .tchk{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.03)}
 .tchk h4{margin:0 0 4px;font-size:12.5px;display:flex;align-items:center;gap:8px}
 .tchk h4 span{flex:1}
@@ -255,14 +265,21 @@ body.snapping #ovsum{display:none!important}
       <div><h1>Easy Mapping</h1><small>QLD &amp; NSW lot / plan mapping</small></div>
     </header>
     <nav id="tabs">
+      <button data-tab="db">Database</button>
       <button data-tab="props" class="on">Properties</button>
       <button data-tab="layers">Layers</button>
       <button data-tab="sales">Sales map</button>
-      <button data-tab="cc">Carrying capacity</button>
+      <button data-tab="cc" title="Carrying capacity">Capacity</button>
       <button data-tab="data">Export</button>
     </nav>
 
     <!-- PROPERTIES -->
+    <section class="pane" id="pane-db">
+      <h2 style="margin-top:0">Sales &amp; quotes database</h2>
+      <p class="hint" style="font-size:12.5px;margin-top:0">A shared list everyone using Easy Mapping can see. Save properties to it from the Properties tab, then map any saved record again later.</p>
+      <div id="dbsetup"></div>
+      <div id="dbbody"></div>
+    </section>
     <section class="pane on" id="pane-props">
       <div class="entry">
         <h2 style="margin-top:0">Find titles</h2>
@@ -783,6 +800,7 @@ function renderList(){
       el('div',{className:'row',style:'margin-top:8px'}, addIn, el('button',{className:'btn small',style:'flex:none',onclick:async e=>{ const v=addIn.value.trim(); if(!v) return; e.target.disabled=true; await addLotsTo(p, splitTitles(v), 'auto'); e.target.disabled=false; }},'Add lot')),
       el('div',{className:'acts'},
         el('button',{className:'btn small',onclick:()=>zoomTo(p)},'Zoom to'),
+        el('button',{className:'btn sec small',title:'Save to the shared sales & quotes database',onclick:e=>dbSaveProps([p], e.target)}, p.dbId?'✓ Saved to database (update)':'Save to database'),
         el('button',{className:'btn sec small',onclick:()=>download(`${safeName(kmlName(p))}.kml`, buildKML([p], kmlName(p)),'application/vnd.google-earth.kml+xml')},'Google Earth (.kml)'),
         el('button',{className:'btn small',onclick:e=>runReport(p, e.target.closest('.body').querySelector('.report'))},'Land, vegetation & flood report'),
         el('button',{className:'btn sec small',onclick:()=>{ if(!confirmSafe(`Delete ${p.name}?`)) return; props=props.filter(x=>x!==p); if(propLayers[p.id]) propGroup.removeLayer(propLayers[p.id]); delete propLayers[p.id]; save(); renderList(); }},'Delete')),
@@ -908,6 +926,112 @@ function titlePanel(p){
   nv.onclick=()=> location.replace(location.pathname+'?v='+encodeURIComponent(latest||Date.now())+location.hash);
   check(); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') check(); }); setInterval(check, 30*60*1000);
 })();
+
+/* ---------- shared sales & quotes database (Google Sheet + Apps Script, free) ---------- */
+const DB_URL_DEFAULT = '';   // set once the shared Google Sheet web app is deployed
+const dbCfg = ()=>({url:(load(KEY+'-dburl','')||DB_URL_DEFAULT||'').trim(), key:load(KEY+'-dbkey','')||'', who:load(KEY+'-dbwho','')||''});
+let dbRecs = load(KEY+'-dbcache', []), dbState={q:'', type:'all', loading:false, err:null, at:load(KEY+'-dbcacheat',0)};
+async function dbFetch(method, body){
+  const c=dbCfg(); if(!c.url) throw new Error('The shared database is not connected yet');
+  const ac=new AbortController(); const t=setTimeout(()=>ac.abort(), 30000);
+  try{
+    const r = method==='GET' ? await fetch(c.url+(c.url.includes('?')?'&':'?')+'key='+encodeURIComponent(c.key)+'&t='+Date.now(), {signal:ac.signal})
+                             : await fetch(c.url, {method:'POST', body:JSON.stringify(Object.assign({key:c.key}, body)), signal:ac.signal});
+    const j = await r.json(); if(j.error) throw new Error(j.error); return j;
+  }catch(e){ throw e.name==='AbortError' ? new Error('the database took too long to answer') : (e instanceof TypeError ? new Error('could not reach the database (check the link)') : e); }
+  finally{ clearTimeout(t); }
+}
+function dbRecord(p){
+  const c = p.lots.length ? geoBounds(p.lots.map(l=>l.geo)).getCenter() : null;
+  const ha = p.area/10000, price = p.sale&&p.sale.price||'';
+  const loc = [...new Set(p.lots.map(l=>(l.attrs||{}).Locality).filter(Boolean))].map(titleCase).join(', ');
+  return {id:p.dbId||('r'+Date.now().toString(36)+uid()), savedAt:new Date().toISOString(), savedBy:dbCfg().who||'',
+    type:(catById(p.cat)||{}).name||'', name:p.name, price, saleDate:(p.sale&&p.sale.date)||'', areaHa:ha.toFixed(2),
+    pricePerHa: price&&ha ? Math.round(price/ha) : '', lots:p.lots.map(l=>l.id).join(', '), state:[...new Set(p.lots.map(l=>l.state))].join('/'),
+    locality:loc, lat:c?c.lat.toFixed(6):'', lon:c?c.lng.toFixed(6):'', notes:(p.sale&&p.sale.notes)||'',
+    data:JSON.stringify({v:1, cat:p.cat, color:p.color, lots:p.lots.map(l=>({id:l.id, st:l.state})), sale:p.sale||{}, titleArea:p.titleArea||null})};
+}
+async function dbSaveProps(list, btn){
+  list=list.filter(p=>p.lots.length); if(!list.length){ toast('Nothing to save', true); return; }
+  if(!dbCfg().url){ toast('Connect the shared database first (Database tab)', true); switchTab('db'); return; }
+  const old = btn && btn.textContent; if(btn){ btn.disabled=true; btn.textContent='Saving…'; }
+  try{
+    const recs=list.map(dbRecord);
+    await dbFetch('POST', {action:'save', records:recs});
+    list.forEach((p,i)=>{ p.dbId=recs[i].id; }); save(); renderList();
+    recs.forEach(r=>{ const i=dbRecs.findIndex(x=>x.id===r.id); if(i>=0) dbRecs[i]=r; else dbRecs.push(r); }); dbStore();
+    toast(list.length===1 ? `Saved ${list[0].name} to the database` : `Saved ${list.length} properties to the database`);
+    if($('#pane-db').classList.contains('on')) renderDB();
+  }catch(e){ toast('Could not save: '+e.message, true); if(btn){ btn.disabled=false; btn.textContent=old; } }
+}
+function dbStore(){ store(KEY+'-dbcache', dbRecs); }
+async function dbLoad(){
+  if(dbState.loading) return; dbState.loading=true; dbState.err=null; renderDB();
+  try{ const j=await dbFetch('GET'); dbRecs=(j.records||[]); dbState.at=Date.now(); dbStore(); store(KEY+'-dbcacheat', dbState.at); }
+  catch(e){ dbState.err=e.message; }
+  dbState.loading=false; renderDB();
+}
+async function dbMap(r, btn){
+  const have=props.find(p=>p.dbId===r.id); if(have){ switchTab('props'); openProp(have.id,true); zoomTo(have); return; }
+  let d={}; try{ d=JSON.parse(r.data||'{}'); }catch(e){}
+  const cat=catById(d.cat) || CATEGORIES.find(c=>c.name.toLowerCase()===String(r.type).toLowerCase()) || CATEGORIES[0];
+  const p={id:uid(), dbId:r.id, name:r.name||'Saved property', cat:cat.id, color:d.color||cat.hex, fill:0.25, lots:[], area:0, created:Date.now(), sale:d.sale||{price:+r.price||null, date:r.saleDate||'', notes:r.notes||''}};
+  const raws=(d.lots&&d.lots.length) ? d.lots : String(r.lots||'').split(/\s*,\s*/).filter(Boolean).map(id=>({id, st:'auto'}));
+  if(btn){ btn.disabled=true; btn.textContent='Mapping…'; }
+  for(const st of ['QLD','NSW','auto']){ const ids=raws.filter(x=>(x.st||'auto')===st).map(x=>x.id); if(ids.length) await addLotsTo(p, ids, st); }
+  if(btn){ btn.disabled=false; btn.textContent='Map it'; }
+  if(p.lots.length){ props.push(p); save(); drawProp(p); openId=p.id; renderList(); zoomTo(p); toast(`Mapped ${p.name}`); renderDB(); }
+}
+async function dbDelete(r){
+  if(!confirmSafe(`Delete ${r.name} from the shared database for everyone?`)) return;
+  try{ await dbFetch('POST', {action:'delete', id:r.id}); dbRecs=dbRecs.filter(x=>x.id!==r.id); dbStore(); props.forEach(p=>{ if(p.dbId===r.id) delete p.dbId; }); save(); renderList(); renderDB(); toast('Deleted from the database'); }
+  catch(e){ toast('Could not delete: '+e.message, true); }
+}
+function renderDBSetup(){
+  const c=dbCfg(); const box=$('#dbsetup');
+  const url=el('input',{type:'url',value:load(KEY+'-dburl','')||'',placeholder:'https://script.google.com/macros/s/…/exec'});
+  const key=el('input',{type:'password',value:c.key,placeholder:'Team passcode (if one is set)'});
+  const who=el('input',{type:'text',value:c.who,placeholder:'e.g. Ned'});
+  const form=el('div',null,
+    DB_URL_DEFAULT? null : el('div',null, el('label',null,'Database link (from the Google Sheet setup)'), url),
+    el('label',null,'Team passcode'), key, el('label',null,'Your name (shown as "saved by")'), who,
+    el('div',{className:'acts'}, el('button',{className:'btn small',onclick:()=>{ store(KEY+'-dburl', url.value.trim()); store(KEY+'-dbkey', key.value); store(KEY+'-dbwho', who.value.trim()); toast('Database settings saved'); renderDB(true); }},'Save settings')));
+  box.replaceChildren(el('details',{open:!c.url,className:'entry',style:'padding:10px 12px;margin-bottom:10px'}, el('summary',{style:'cursor:pointer;font-weight:600;font-size:13px'}, c.url? '⚙️ Database settings' : '🔌 Connect the shared database'), form));
+}
+function renderDB(refresh){
+  if(!$('#dbbody')) return;
+  renderDBSetup();
+  const c=dbCfg(); const body=$('#dbbody');
+  if(!c.url){ body.replaceChildren(el('div',{className:'hint'},'Not connected yet. Paste the database link above once the Google Sheet is set up.')); return; }
+  if(refresh && !dbState.loading && Date.now()-dbState.at>15000){ dbLoad(); return; }
+  const types=['all',...CATEGORIES.map(c=>c.name)];
+  const q=dbState.q.toLowerCase();
+  const list=dbRecs.filter(r=> (dbState.type==='all' || String(r.type)===dbState.type) && (!q || [r.name,r.lots,r.locality,r.notes,r.savedBy].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=> String(b.saleDate||b.savedAt).localeCompare(String(a.saleDate||a.savedAt)));
+  const search=el('input',{type:'text',inputMode:'search',style:'margin:8px 0 0',value:dbState.q,placeholder:'Search name, lot/plan, locality, notes…',oninput:e=>{ dbState.q=e.target.value; clearTimeout(dbState.t); dbState.t=setTimeout(()=>{ renderDB(); const s=$('#dbbody input[type=search]'); if(s){ s.focus(); s.setSelectionRange(s.value.length,s.value.length); } },250); }});
+  const fil=el('div',{className:'dbfil'}, types.map(t=>el('button',{className:dbState.type===t?'on':'',onclick:()=>{ dbState.type=t; renderDB(); }}, t==='all'?`All (${dbRecs.length})`:`${t} (${dbRecs.filter(r=>r.type===t).length})`)));
+  const head=el('div',{className:'acts',style:'margin-top:0'},
+    el('button',{className:'btn small',onclick:e=>dbSaveProps(props, e.target)},'Save all properties on the map'),
+    el('button',{className:'btn sec small',onclick:()=>dbLoad()}, dbState.loading? 'Loading…' : '↻ Refresh'));
+  const rows=list.map(r=>{ const cat=CATEGORIES.find(c=>c.name===r.type); const onMap=props.some(p=>p.dbId===r.id);
+    const ha=+r.areaHa||0, price=+r.price||0;
+    return el('div',{className:'dbrec'},
+      el('div',{className:'h'}, el('span',{className:'t',style:`background:${cat?cat.hex:'#767171'}`}, r.type||'Other'), el('span',{className:'n',title:r.name}, r.name)),
+      el('div',{className:'m'},
+        price? el('span',null, el('b',null, money(price)), r.saleDate?` · ${fmtDate(r.saleDate)}`:'', ha?` · ${money(price/ha)}/ha`:'', el('br')) : null,
+        ha? `${fmt(ha)} ha (${fmt(ha*2.4710538,0)} ac)` : '', r.locality?` · ${r.locality}`:'', r.state?` · ${r.state}`:'', el('br'),
+        el('span',{style:'font-size:11px'}, r.lots), r.notes? el('div',null, '📝 '+r.notes) : null,
+        el('div',{style:'font-size:11px'}, `Saved${r.savedBy?' by '+r.savedBy:''}${r.savedAt?' · '+new Date(r.savedAt).toLocaleDateString('en-AU'):''}`)),
+      el('div',{className:'acts',style:'margin-top:6px'},
+        el('button',{className:'btn small',onclick:e=>dbMap(r, e.target)}, onMap?'Show on map':'Map it'),
+        el('button',{className:'btn sec small',onclick:()=>dbDelete(r)},'Delete')));
+  });
+  body.replaceChildren(...[head, search, fil,
+    dbState.err? el('div',{className:'hint',style:'color:var(--danger)'}, 'Could not load the database: '+dbState.err+(dbRecs.length?' Showing the last copy downloaded.':'')) : null,
+    dbState.loading && !dbRecs.length? el('div',{className:'hint'}, el('span',{className:'spin'}),' Loading…') : null,
+    rows.length? el('div',null, rows) : (!dbState.loading? el('div',{className:'empty'}, dbRecs.length?'No records match.':'Nothing saved yet. Use "Save to database" on a property, or "Save all properties on the map".') : null),
+    dbState.at? el('div',{className:'hint',style:'margin-top:8px'}, `Updated ${new Date(dbState.at).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`) : null].filter(Boolean));
+}
 
 /* ---------- add property ---------- */
 /* lookup cache: repeat searches load instantly */
@@ -2076,7 +2200,7 @@ async function renderLegend(){
 }
 
 /* ---------- tabs ---------- */
-function switchTab(t){ if(t==='sales') renderSalesTab(); if(t==='cc') renderCC(); document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t)); }
+function switchTab(t){ if(t==='sales') renderSalesTab(); if(t==='cc') renderCC(); if(t==='db') renderDB(true); document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t)); }
 document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 
 /* ---------- export / import ---------- */
