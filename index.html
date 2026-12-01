@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="202612010259">
+<meta name="app-version" content="202612010341">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Easy Mapping</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -183,11 +183,12 @@ body.snapping #snapbtn{display:none}
 .sw2{display:inline-block;width:16px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.35)}
 .keyrow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);padding:2px 0;line-height:1.25}
 .keyrow img{width:16px;height:16px;flex:none}
-#mapkey{position:absolute;z-index:1000;bottom:28px;left:436px;width:300px;max-width:calc(100% - 20px);max-height:46vh;display:none;flex-direction:column;border-radius:16px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.45)}
+#mapkey{position:absolute;z-index:650;bottom:28px;left:436px;width:300px;max-width:calc(100% - 20px);max-height:46vh;display:none;flex-direction:column;border-radius:16px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.45)}
 #mapkey .kh{display:flex;align-items:center;gap:8px;padding:9px 12px;font-weight:700;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line)}
 #mapkey .kh span{flex:1}
 #mapkey .kb{overflow:auto;padding:6px 12px 10px}
 #mapkey.min .kb{display:none}
+#mapkey.pop{visibility:hidden}
 #mapkey.min .kh{border-bottom:0}
 #mapkey .kt{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--blue2);font-weight:700;margin:8px 0 3px}
 body.side-hidden #mapkey{left:14px}
@@ -964,12 +965,38 @@ async function dbSaveProps(list, btn){
     if($('#pane-db').classList.contains('on')) renderDB();
   }catch(e){ toast('Could not save: '+e.message, true); if(btn){ btn.disabled=false; btn.textContent=old; } }
 }
-function dbStore(){ store(KEY+'-dbcache', dbRecs); }
+function dbStore(){ store(KEY+'-dbcache', dbRecs); drawDBMarkers(); }
+let dbShow = load(KEY+'-dbshow', true), dbLayer=null;
+function dbPopup(r){
+  const ha=+r.areaHa||0, price=+r.price||0; const cat=CATEGORIES.find(c=>c.name===r.type);
+  const onMap=props.some(p=>p.dbId===r.id);
+  const btn=el('button',{className:'btn small',style:'margin-top:6px',onclick:e=>{ map.closePopup(); dbMap(r, e.target); }}, onMap?'Show property':'Show boundary');
+  return el('div',{style:'min-width:190px'},
+    el('div',{style:'font-weight:700;font-size:14px;margin-bottom:2px'}, r.name||'Saved property'),
+    el('span',{style:`display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;color:#fff;background:${cat?cat.hex:'#767171'}`}, r.type||'Other'),
+    price? el('div',{style:'margin-top:6px;font-size:13px'}, el('b',null, money(price)), r.saleDate? ' · '+fmtDate(r.saleDate) : '') : (r.saleDate? el('div',{style:'margin-top:6px'}, fmtDate(r.saleDate)) : null),
+    (price&&ha)? el('div',{style:'color:var(--muted);font-size:12px'}, `${money(price/ha)}/ha · ${money(price/(ha*2.4710538))}/ac`) : null,
+    ha? el('div',{style:'color:var(--muted);font-size:12px'}, `${fmt(ha)} ha (${fmt(ha*2.4710538,0)} ac)${r.locality?' · '+r.locality:''}`) : null,
+    r.notes? el('div',{style:'font-size:12px;margin-top:4px'}, '📝 '+r.notes) : null,
+    el('div',{style:'color:var(--muted);font-size:11px;margin-top:4px'}, r.lots),
+    btn);
+}
+function drawDBMarkers(){
+  if(dbLayer){ map.removeLayer(dbLayer); dbLayer=null; }
+  if(!dbShow || !dbCfg().url) return;
+  if(!map.getPane('dbpane')){ map.createPane('dbpane'); map.getPane('dbpane').style.zIndex=640; }
+  dbLayer=L.layerGroup(dbRecs.filter(r=>r.lat!==''&&r.lat!=null&&!isNaN(+r.lat)).map(r=>{ const cat=CATEGORIES.find(c=>c.name===r.type);
+    const m=L.circleMarker([+r.lat,+r.lon],{pane:'dbpane',radius:8,color:'#fff',weight:2,fillColor:cat?cat.hex:'#767171',fillOpacity:1});
+    m.bindTooltip(`${r.name}${+r.price?' · '+money(+r.price):''}`,{direction:'top',offset:[0,-8]});
+    m.bindPopup(()=>dbPopup(r));
+    m.on('click',e=>L.DomEvent.stopPropagation(e)); m.on('popupopen',()=>m.closeTooltip());
+    return m; })).addTo(map);
+}
 async function dbLoad(){
   if(dbState.loading) return; dbState.loading=true; dbState.err=null; renderDB();
   try{ const j=await dbFetch('GET'); dbRecs=(j.records||[]); dbState.at=Date.now(); dbStore(); store(KEY+'-dbcacheat', dbState.at); }
   catch(e){ dbState.err=e.message; }
-  dbState.loading=false; renderDB();
+  dbState.loading=false; renderDB(); drawDBMarkers(); if(typeof renderMapKey==='function') renderMapKey();
 }
 async function dbMap(r, btn){
   const have=props.find(p=>p.dbId===r.id); if(have){ switchTab('props'); openProp(have.id,true); zoomTo(have); return; }
@@ -1010,6 +1037,7 @@ function renderDB(refresh){
     .sort((a,b)=> String(b.saleDate||b.savedAt).localeCompare(String(a.saleDate||a.savedAt)));
   const search=el('input',{type:'text',inputMode:'search',style:'margin:8px 0 0',value:dbState.q,placeholder:'Search name, lot/plan, locality, notes…',oninput:e=>{ dbState.q=e.target.value; clearTimeout(dbState.t); dbState.t=setTimeout(()=>{ renderDB(); const s=$('#dbbody input[type=search]'); if(s){ s.focus(); s.setSelectionRange(s.value.length,s.value.length); } },250); }});
   const fil=el('div',{className:'dbfil'}, types.map(t=>el('button',{className:dbState.type===t?'on':'',onclick:()=>{ dbState.type=t; renderDB(); }}, t==='all'?`All (${dbRecs.length})`:`${t} (${dbRecs.filter(r=>r.type===t).length})`)));
+  const tog=el('label',{className:'lyr',style:'margin:0 0 8px;color:var(--text)'}, el('input',{type:'checkbox',checked:dbShow,onchange:e=>{ dbShow=e.target.checked; store(KEY+'-dbshow',dbShow); drawDBMarkers(); }}), el('span',null,'Show saved sales & quotes on the map'));
   const head=el('div',{className:'acts',style:'margin-top:0'},
     el('button',{className:'btn small',onclick:e=>dbSaveProps(props, e.target)},'Save all properties on the map'),
     el('button',{className:'btn sec small',onclick:()=>dbLoad()}, dbState.loading? 'Loading…' : '↻ Refresh'));
@@ -1026,7 +1054,7 @@ function renderDB(refresh){
         el('button',{className:'btn small',onclick:e=>dbMap(r, e.target)}, onMap?'Show on map':'Map it'),
         el('button',{className:'btn sec small',onclick:()=>dbDelete(r)},'Delete')));
   });
-  body.replaceChildren(...[head, search, fil,
+  body.replaceChildren(...[tog, head, el('div',{className:'hint',style:'margin:8px 0 0'},'Click a dot on the map to see the price, date and name. The list below has the same records.'), search, fil,
     dbState.err? el('div',{className:'hint',style:'color:var(--danger)'}, 'Could not load the database: '+dbState.err+(dbRecs.length?' Showing the last copy downloaded.':'')) : null,
     dbState.loading && !dbRecs.length? el('div',{className:'hint'}, el('span',{className:'spin'}),' Loading…') : null,
     rows.length? el('div',null, rows) : (!dbState.loading? el('div',{className:'empty'}, dbRecs.length?'No records match.':'Nothing saved yet. Use "Save to database" on a property, or "Save all properties on the map".') : null),
@@ -2135,6 +2163,7 @@ async function renderMapKey(){
     CATEGORIES.filter(c=>usedCats.includes(c.id)).forEach(c=>{ const cols=[...new Set(props.filter(p=>p.cat===c.id).map(p=>p.color))];
       parts.push(el('div',{className:'keyrow'}, ...cols.slice(0,3).map(col=>el('i',{className:'sw2',style:`background:${col}55;border:2px solid ${col}`})), c.name)); });
   }
+  if(dbShow && dbCfg().url && dbRecs.length){ parts.push(el('div',{className:'kt'},'Saved sales & quotes')); [...new Set(dbRecs.map(r=>r.type))].forEach(t=>{ const c=CATEGORIES.find(x=>x.name===t); parts.push(el('div',{className:'keyrow'}, el('i',{className:'sw2',style:`background:${c?c.hex:'#767171'};border-radius:50%;width:12px;border:2px solid #fff`}), t||'Other')); }); }
   if(photos && photos.some(p=>p.lat!=null)) parts.push(el('div',{className:'keyrow'}, el('i',{className:'sw2',style:'background:#ED7D31;border-radius:50%;width:12px;border:2px solid #fff'}), 'Site photo'));
   for(const o of act){
     parts.push(el('div',{className:'kt'}, o.name));
@@ -2151,6 +2180,7 @@ async function renderMapKey(){
   if(!parts.length){ box.style.display='none'; return; }
   body.replaceChildren(...parts); box.style.display='flex';
 }
+map.on('popupopen',()=>$('#mapkey').classList.add('pop')); map.on('popupclose',()=>$('#mapkey').classList.remove('pop'));
 $('#mapkeyh').onclick=()=>{ const m=$('#mapkey').classList.toggle('min'); $('#mapkeytog').textContent=m?'+':'–'; };
 
 /* ---------- layers tab ---------- */
@@ -2268,6 +2298,7 @@ $('#pnamecase').onclick=()=>{ $('#pname').value=niceCase($('#pname').value); };
 $('#pname').addEventListener('change',()=>{ const v=$('#pname').value; if(isShouty(v)) $('#pname').value=niceCase(v); });
 $('#pname').addEventListener('paste',()=>setTimeout(()=>{ const v=$('#pname').value; if(isShouty(v)) $('#pname').value=niceCase(v); },0));
 /* ---------- init ---------- */
+setTimeout(()=>{ drawDBMarkers(); if(dbCfg().url) dbLoad(); }, 300);
 $('#shownames').checked = showNames;
 $('#shownames').onchange = e=>{ showNames=e.target.checked; store(KEY+'-names', showNames); props.forEach(drawProp); };
 renderPickers(); renderLayersTab(); renderLegend(); renderSalesTab();
