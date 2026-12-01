@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="202611260300">
+<meta name="app-version" content="202612010253">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Easy Mapping</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -369,6 +369,8 @@ body.snapping #ovsum{display:none!important}
         <input type="file" id="impfile" accept=".json,application/json" hidden>
       </div>
       <h2>Export for other software</h2>
+      <label for="kmlname">Google Earth file name</label>
+      <div style="display:flex;gap:6px"><input type="text" id="kmlname" placeholder="Uses the property name"><button type="button" class="btn sec small" id="kmlnamecase" style="flex:none" title="Change ALL CAPS to normal capitals">Aa</button></div>
       <div class="acts">
         <button class="btn sec" id="expkml">Google Earth (.kml)</button>
         <button class="btn sec" id="expgeo">GIS (.geojson)</button>
@@ -755,7 +757,7 @@ let openId=null;
 function openProp(id, scroll){ openId = id; renderList(); if(scroll){ const n=document.querySelector(`[data-pid="${id}"]`); if(n) n.scrollIntoView({block:'nearest'}); switchTab('props'); } }
 let ovSumT;
 function renderList(){
-  clearTimeout(ovSumT); ovSumT=setTimeout(()=>{ if(typeof renderOvSum==='function') renderOvSum(); if(typeof renderMapKey==='function') renderMapKey(); }, 600);
+  clearTimeout(ovSumT); ovSumT=setTimeout(()=>{ if(typeof renderOvSum==='function') renderOvSum(); if(typeof renderMapKey==='function') renderMapKey(); if(typeof refreshKmlName==='function') refreshKmlName(); }, 600);
   const list=$('#plist');
   $('#pcount').textContent = props.length?`(${props.length})`:'';
   if(!props.length){ list.replaceChildren(el('div',{className:'empty'},'No properties yet. Enter lot/plan numbers above to map your first property.')); $('#totals').replaceChildren(); return; }
@@ -1154,7 +1156,7 @@ $('#scsv').onclick=()=>{
     ...salesTableData().map(d=>[d.n,d.name,d.cat,d.lots,d.date,d.price?Math.round(d.price):'',d.ha.toFixed(2),d.perha?Math.round(d.perha):'',d.perac?Math.round(d.perac):'',d.dist!=null?d.dist.toFixed(1):'',d.notes])];
   download(`sales-table-${stamp()}.csv`, rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
 };
-$('#skml').onclick=()=>{ const d=salesTableData(); if(!d.length){ toast('Nothing to export', true); return; } const lab=new Map(d.map(x=>[x.p, (x.n==='S'?'Subject: ':x.n+'. ')+x.name+(sState.price&&x.price?' ('+money(x.price)+')':'')])); download(`sales-map-${stamp()}.kml`, buildKML(d.map(x=>x.p), sState.title||'Sales map', p=>lab.get(p)),'application/vnd.google-earth.kml+xml'); };
+$('#skml').onclick=()=>{ const d=salesTableData(); if(!d.length){ toast('Nothing to export', true); return; } const lab=new Map(d.map(x=>[x.p, (x.n==='S'?'Subject: ':x.n+'. ')+x.name+(sState.price&&x.price?' ('+money(x.price)+')':'')])); const sn = sState.title || ((d.find(x=>x.n==='S')||{}).name) || 'Sales map'; download(`${safeName(sn)}.kml`, buildKML(d.map(x=>x.p), sn, p=>lab.get(p)),'application/vnd.google-earth.kml+xml'); };
 
 /* ---------- 4:3 snapshot ---------- */
 let snapOn=false;
@@ -2125,8 +2127,16 @@ function buildKML(list, title, labelFn){
   const inner = withLots.length===1 ? pm(withLots[0]) : withLots.map(p=>`<Folder><name>${x(nameOf(p))}</name><open>0</open><Snippet maxLines="0"></Snippet>${pm(p)}</Folder>`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Folder><name>${x(title)}</name><open>1</open><Snippet maxLines="0"></Snippet>${inner}</Folder></kml>`;
 }
-const safeName = s=>String(s).replace(/[^A-Za-z0-9 _-]+/g,'').trim().replace(/\s+/g,'-')||'property';
-$('#expkml').onclick=()=>{ if(!props.length){ toast('No properties to export', true); return; } download(`easy-mapping-properties-${stamp()}.kml`, buildKML(props,'Easy Mapping properties'),'application/vnd.google-earth.kml+xml'); };
+const safeName = s=>String(s).replace(/[^A-Za-z0-9 ,&()_-]+/g,'').replace(/\s+/g,' ').trim()||'property';
+function autoExportName(){
+  const ps=props.filter(p=>p.lots.length); const subj=ps.filter(p=>p.cat==='subject');
+  const p = subj.length===1 ? subj[0] : ps[0];
+  return p ? (p.name || p.lots.map(l=>l.id).join(', ')) : 'Properties';
+}
+function exportName(){ return ($('#kmlname').value||'').trim() || autoExportName(); }
+function refreshKmlName(){ const i=$('#kmlname'); if(i) i.placeholder = props.length ? 'Uses: '+autoExportName() : 'Uses the property name'; }
+$('#kmlnamecase').onclick=()=>{ $('#kmlname').value=niceCase($('#kmlname').value); };
+$('#expkml').onclick=()=>{ if(!props.length){ toast('No properties to export', true); return; } const n=exportName(); download(`${safeName(n)}.kml`, buildKML(props, n),'application/vnd.google-earth.kml+xml'); };
 $('#printbtn').onclick=()=>{ document.body.classList.remove('printing-sales'); window.print(); };
 $('#clearall').onclick=()=>{ if(!props.length||!confirmSafe('Remove all properties from this browser? Export first if you want a copy.')) return; props=[]; propGroup.clearLayers(); for(const k in propLayers) delete propLayers[k]; save(); renderList(); };
 
