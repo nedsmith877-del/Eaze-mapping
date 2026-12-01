@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="202612010341">
+<meta name="app-version" content="202612010512">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Easy Mapping</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1478,10 +1478,10 @@ $('#bulkfilebtn').onclick=e=>{ e.preventDefault(); $('#bulkfile').click(); };
 $('#bulkfile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; $('#plots').value = await f.text(); e.target.value=''; toast('File loaded. Check the rows, then press Map titles'); };
 
 /* ---------- reports (veg + land types inside the boundary) ---------- */
-async function identifyPolygon(url, layerIds, rings){
+async function identifyPolygon(url, layerIds, rings, withGeom){
   const b = L.geoJSON({type:'Polygon',coordinates:rings}).getBounds();
   const params = {geometry:JSON.stringify({rings, spatialReference:{wkid:4326}}), geometryType:'esriGeometryPolygon', sr:4326,
-    layers: layerIds? 'all:'+layerIds.join(',') : 'all', tolerance:0, returnGeometry:false,
+    layers: layerIds? 'all:'+layerIds.join(',') : 'all', tolerance:0, returnGeometry:!!withGeom, maxAllowableOffset:0.00003, geometryPrecision:6,
     mapExtent:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].join(','), imageDisplay:'800,600,96'};
   return getJSON(url+'/identify', params, true);
 }
@@ -1574,15 +1574,17 @@ async function overlayOnProp(o, p){
   if(ovSumCache.has(key)) return ovSumCache.get(key);
   const job = (async()=>{
     const found = new Map(); let err=null;
+    let PC=null; try{ await loadClip(); PC=window.polygonClipping; }catch(e){}
     for(const l of p.lots.filter(l=>l.state===o.st)){
       const polys = l.geo.type==='Polygon'?[l.geo.coordinates]:l.geo.coordinates;
       for(const poly of polys){
-        try{ const j = await identifyPolygon(o.url, o.reportLayers||o.layers, geoToEsriRings({type:'Polygon',coordinates:poly}));
-          (j.results||[]).forEach(r=>{ const v=summariseResult(r,o)||'(mapped)'; const k=(r.layerName||'')+'||'+v; if(!found.has(k)) found.set(k,{layer:r.layerName||'', val:v}); });
+        try{ const j = await identifyPolygon(o.url, o.reportLayers||o.layers, geoToEsriRings({type:'Polygon',coordinates:poly}), !!PC);
+          (j.results||[]).forEach(r=>{ const v=summariseResult(r,o)||'(mapped)'; const k=(r.layerName||'')+'||'+v; if(!found.has(k)) found.set(k,{layer:r.layerName||'', val:v, m2:null});
+            const g=r.geometry; if(PC && g && g.rings && g.rings.length){ try{ const inter=PC.intersection([poly], esriToMulti(g.rings)); const a=inter.length? multiArea(inter) : 0; const it=found.get(k); it.m2=(it.m2||0)+a; }catch(e){} } });
         }catch(e){ err=e.message; }
       }
     }
-    return {items:[...found.values()], err};
+    return {items:[...found.values()].filter(i=> i.m2==null || i.m2>=500), err};  // drop features that only touch the boundary
   })();
   ovSumCache.set(key, job);
   const r = await job; if(r.err && !r.items.length) ovSumCache.delete(key);
@@ -1621,17 +1623,20 @@ async function renderOvSum(justOn){
       if(r.err && !r.items.length) row.append(el('div',{className:'ov',style:'color:var(--danger)'}, 'Could not read this layer: '+r.err));
       else if(!r.items.length) row.append(el('div',{className:'ov nm'}, 'Nothing mapped on this property'));
       else { const multi = new Set(r.items.map(i=>i.layer)).size>1;
-        r.items.sort((a,b)=>(a.layer+a.val).localeCompare(b.layer+b.val)).forEach(i=> row.append(el('div',{className:'ov'}, sw(i.val,i.layer)||el('span',{style:'width:16px;flex:none'}), el('span',null, multi&&i.layer? el('span',{className:'nm'}, i.layer+': ') : null, i.val)))); }
+        sortOv(r.items).forEach(i=> row.append(el('div',{className:'ov'}, sw(i.val,i.layer)||el('span',{style:'width:16px;flex:none'}), el('span',{style:'flex:1'}, multi&&i.layer? el('span',{className:'nm'}, i.layer+': ') : null, i.val), haTag(i,p)))); }
     }
   }
 }
 $('#ovsumclose').onclick=()=>{ ovSumClosed=true; ovSumRun++; $('#ovsum').style.display='none'; };
+const sortOv = items=> [...items].sort((a,b)=> (b.m2||0)-(a.m2||0) || (a.layer+a.val).localeCompare(b.layer+b.val));
+function haTag(i,p){ if(i.m2==null) return null; const ha=i.m2/10000; if(ha<0.05) return el('span',{className:'nm',style:'white-space:nowrap;margin-left:6px'},'< 0.1 ha'); const pct=p.area? i.m2/p.area*100 : 0;
+  return el('span',{style:'white-space:nowrap;margin-left:6px;font-variant-numeric:tabular-nums;font-weight:600'}, `${fmt(ha, ha<10?1:0)} ha`, el('span',{className:'nm',style:'font-weight:400'}, ` · ${pct<1?'<1':Math.round(pct)}%`)); }
 function propOverlayInfo(p){
   const act = activeOverlays().filter(o=>p.lots.some(l=>l.state===o.st)); if(!act.length) return null;
   const box = el('div',{className:'popov'}, el('span',{className:'spin'}), ' Checking switched-on layers…');
   (async()=>{ const parts=[];
     for(const o of act){ const r = await overlayOnProp(o,p);
-      parts.push(el('b',null,o.name), r.items.length? r.items.slice(0,12).map(i=>el('div',null,i.val)) : el('div',{style:'opacity:.7'}, r.err?'Could not read this layer':'Nothing mapped on this property')); }
+      parts.push(el('b',null,o.name), r.items.length? sortOv(r.items).slice(0,12).map(i=>el('div',{style:'display:flex;gap:6px'}, el('span',{style:'flex:1'},i.val), haTag(i,p))) : el('div',{style:'opacity:.7'}, r.err?'Could not read this layer':'Nothing mapped on this property')); }
     box.replaceChildren(el('div',{style:'font-weight:700'},'On this property'), ...parts.flat());
   })();
   return box;
