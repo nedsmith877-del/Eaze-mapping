@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="202612010512">
+<meta name="app-version" content="202612030246">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Easy Mapping</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2097,13 +2097,58 @@ async function geocode(q){
   return (j||[]).map(x=>({name:x.display_name, lat:+x.lat, lon:+x.lon, type:x.type}));
 }
 let addrPin=null;
+/* typed address -> the farm mapped automatically (QLD address points / NSW valuation property) */
+async function qldAddressLots(r, ll){
+  const num=(String(r.name).match(/^\s*(?:lot\s*\d+\s*)?(\d+)/i)||[])[1]; if(!num) return [];
+  const street=(String(r.name).replace(/^\s*[\d\s\/-]+/,'').split(',')[0]||'').trim().split(/\s+/)[0]||'';
+  const d=0.012, env={geometry:JSON.stringify({xmin:ll.lng-d,ymin:ll.lat-d,xmax:ll.lng+d,ymax:ll.lat+d,spatialReference:{wkid:4326}}), geometryType:'esriGeometryEnvelope', inSR:4326, spatialRel:'esriSpatialRelIntersects', returnGeometry:false};
+  const j=await getJSON(QLD_CAD+'/0/query', Object.assign({where:`street_no_1='${num.replace(/'/g,'')}'`, outFields:'lotplan,street_no_1,street_name,locality,address'}, env)).catch(()=>({features:[]}));
+  const hits=(j.features||[]).map(f=>f.attributes||{}).filter(a=>a.lotplan && (!street || String(a.street_name||a.address||'').toUpperCase().includes(street.toUpperCase())));
+  return [...new Set(hits.map(a=>a.lotplan))];
+}
+async function nswPropertyLots(ll){
+  const pt={geometry:`${ll.lng},${ll.lat}`, geometryType:'esriGeometryPoint', inSR:4326, spatialRel:'esriSpatialRelIntersects', returnGeometry:true, outSR:4326, outFields:'propid,address,valnetlotcount'};
+  const base=NSW_CAD2.replace(/\/\d+$/,'');
+  const j=await getJSON(base+'/12/query', pt).catch(()=>({features:[]}));
+  const f=(j.features||[])[0]; if(!f || !f.geometry || !f.geometry.rings) return [];
+  await loadClip(); const PC=window.polygonClipping; const prop=esriToMulti(f.geometry.rings); const pa=multiArea(prop);
+  const lj=await getJSON(NSW_CAD2+'/query', {geometry:JSON.stringify({rings:f.geometry.rings, spatialReference:{wkid:4326}}), geometryType:'esriGeometryPolygon', inSR:4326, spatialRel:'esriSpatialRelIntersects', outFields:'lotidstring', returnGeometry:true, outSR:4326, geometryPrecision:7}, true).catch(()=>({features:[]}));
+  const ids=[];
+  (lj.features||[]).forEach(l=>{ const a=l.attributes||{}; if(!a.lotidstring || !l.geometry || !l.geometry.rings) return; const lm=esriToMulti(l.geometry.rings); const la=multiArea(lm); let ia=0; try{ ia=multiArea(PC.intersection(prop, lm)); }catch(e){} if(la>0 && ia/la>=0.5) ids.push(a.lotidstring); });
+  return pa>0 ? [...new Set(ids)] : [];
+}
+async function autoMapAddress(r, ll){
+  const pop=L.popup({maxWidth:320}).setLatLng(ll).setContent('<span class="spin"></span> Finding the property at this address…').openOn(map);
+  let ids=[], st=null;
+  try{
+    if(STATE_BOX.QLD.contains(ll) && !STATE_BOX.NSW.contains(ll)){ ids=await qldAddressLots(r, ll); st='QLD'; }
+    else if(STATE_BOX.NSW.contains(ll) && !STATE_BOX.QLD.contains(ll)){ ids=await nswPropertyLots(ll); st='NSW'; }
+    else { ids=await qldAddressLots(r, ll); st='QLD'; if(!ids.length){ ids=await nswPropertyLots(ll); st='NSW'; } }
+  }catch(e){ console.warn('address property lookup', e); }
+  if(!ids.length){ const at=await parcelAt(ll).catch(()=>[]); if(at.length===1){ ids=[at[0].raw]; st=at[0].st; } }
+  if(!ids.length){ map.closePopup(); parcelPopup(ll, []); return; }
+  const have=props.find(p=>ids.every(id=>p.lots.some(l=>l.id.replace(/\/\/+/,'/')===String(id).replace(/\/\/+/,'/'))));
+  if(have){ map.closePopup(); zoomTo(have); openProp(have.id,true); showPropPopup(have, ll); return; }
+  const nm=niceCase(String(r.name).split(',').slice(0,2).join(',').trim()) || 'Property';
+  const p={id:uid(), name:nm, cat:selCat, color:selCol, fill:0.25, lots:[], area:0, created:Date.now()};
+  const n=await addLotsTo(p, ids, st||'auto');
+  if(!n){ map.closePopup(); parcelPopup(ll, []); return; }
+  props.push(p); save(); drawProp(p); openId=p.id; renderList(); zoomTo(p); checkTitles(p,{fresh:true});
+  const c=geoBounds(p.lots.map(l=>l.geo)).getCenter();
+  const box=el('div',{className:'parcelpop'}, el('b',{style:'font-size:14px'}, p.name), el('div',null, `${fmt(p.area/10000)} ha (${fmt(p.area/4046.8564224,0)} ac)`),
+    el('div',{style:'font-size:12px;color:var(--muted)'}, `${p.lots.length} lot${p.lots.length===1?'':'s'}: ${p.lots.map(l=>l.id).join(', ')}`),
+    el('div',{style:'font-size:11.5px;color:var(--muted);margin-top:4px'}, st==='NSW'? 'Lots from the NSW property record for this address.' : `${p.lots.length===1?'Lot':'Lots'} linked to this address on QLD Globe. Other lots on the same plan next to it show under Title check.`),
+    el('div',{className:'acts'}, el('button',{className:'btn sec small',onclick:()=>{ map.closePopup(); props=props.filter(x=>x!==p); if(propLayers[p.id]) propGroup.removeLayer(propLayers[p.id]); delete propLayers[p.id]; save(); renderList(); }},'Not this one, remove'),
+      el('button',{className:'btn small',onclick:()=>{ map.closePopup(); switchTab('props'); openProp(p.id,true); }},'Open property')));
+  setTimeout(()=>L.popup({maxWidth:320}).setLatLng(c).setContent(box).openOn(map), 400);
+}
 function goAddress(r){
   $('#addrres').style.display='none'; $('#addrq').value=r.name;
   const ll=L.latLng(r.lat,r.lon); const exact = /PointAddress|StreetAddress|Subaddress|house|building/i.test(r.type||'');
   map.setView(ll, exact?17:14);
   if(addrPin) map.removeLayer(addrPin);
   addrPin=L.circleMarker(ll,{radius:7,color:'#fff',weight:2,fillColor:'#009FDF',fillOpacity:1,pane:'markerPane'}).addTo(map).bindTooltip(r.name,{direction:'top',offset:[0,-6]});
-  if(exact) setTimeout(()=>parcelPopup(ll, []), 400); else toast('Click the parcel you want to map');
+  if(exact) setTimeout(()=>autoMapAddress(r, ll), 300); else toast('Click the parcel you want to map');
 }
 $('#addrform').onsubmit=async e=>{
   e.preventDefault(); const q=$('#addrq').value.trim(); if(!q) return;
