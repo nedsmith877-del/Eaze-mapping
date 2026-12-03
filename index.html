@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="202612030246">
+<meta name="app-version" content="202612030302">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Easy Mapping</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2112,26 +2112,36 @@ async function nswPropertyLots(ll){
   const j=await getJSON(base+'/12/query', pt).catch(()=>({features:[]}));
   const f=(j.features||[])[0]; if(!f || !f.geometry || !f.geometry.rings) return [];
   await loadClip(); const PC=window.polygonClipping; const prop=esriToMulti(f.geometry.rings); const pa=multiArea(prop);
-  const lj=await getJSON(NSW_CAD2+'/query', {geometry:JSON.stringify({rings:f.geometry.rings, spatialReference:{wkid:4326}}), geometryType:'esriGeometryPolygon', inSR:4326, spatialRel:'esriSpatialRelIntersects', outFields:'lotidstring', returnGeometry:true, outSR:4326, geometryPrecision:7}, true).catch(()=>({features:[]}));
-  const ids=[];
-  (lj.features||[]).forEach(l=>{ const a=l.attributes||{}; if(!a.lotidstring || !l.geometry || !l.geometry.rings) return; const lm=esriToMulti(l.geometry.rings); const la=multiArea(lm); let ia=0; try{ ia=multiArea(PC.intersection(prop, lm)); }catch(e){} if(la>0 && ia/la>=0.5) ids.push(a.lotidstring); });
-  return pa>0 ? [...new Set(ids)] : [];
+  const lj=await getJSON(NSW_CAD2+'/query', {geometry:JSON.stringify({rings:f.geometry.rings, spatialReference:{wkid:4326}}), geometryType:'esriGeometryPolygon', inSR:4326, spatialRel:'esriSpatialRelIntersects', outFields:'lotidstring,lotnumber,sectionnumber,planlabel,planlotarea,planlotareaunits,urbanity', returnGeometry:true, outSR:4326, geometryPrecision:8}, true, 1).catch(()=>({features:[]}));
+  const lots=[], seen=new Set();
+  (lj.features||[]).forEach(l=>{ const a=l.attributes||{}; if(!a.lotidstring || seen.has(a.lotidstring) || !l.geometry || !l.geometry.rings) return;
+    const lm=esriToMulti(l.geometry.rings); const la=multiArea(lm); let ia=0; try{ ia=multiArea(PC.intersection(prop, lm)); }catch(e){ ia=la; }
+    if(!(la>0 && ia/la>=0.5)) return; seen.add(a.lotidstring);
+    const geo=esriToGeo(l.geometry); let title=null; if(a.planlotarea){ const u=String(a.planlotareaunits||'').toLowerCase(); title=Number(a.planlotarea)*(u.startsWith('h')?10000:u.startsWith('a')&&u!=='ar'?4046.8564224:1); }
+    const plan=String(a.planlabel||a.lotidstring.split('/').pop()||'').toUpperCase();
+    lots.push({state:'NSW', id:a.lotidstring, lot:a.lotnumber, plan, geo, calcArea:geoArea(geo), titleArea:title, attrs:{'Plan label':a.planlabel, 'Lot number':a.lotnumber, Section:a.sectionnumber, Urbanity:a.urbanity}}); });
+  return pa>0 ? lots : [];
 }
 async function autoMapAddress(r, ll){
   const pop=L.popup({maxWidth:320}).setLatLng(ll).setContent('<span class="spin"></span> Finding the property at this address…').openOn(map);
-  let ids=[], st=null;
+  const within=(pr,ms)=>Promise.race([pr, new Promise(res=>setTimeout(()=>res(null),ms))]);
+  const say=t=>{ if(map.hasLayer(pop)) pop.setContent('<span class="spin"></span> '+t); };
+  let ids=[], st=null, direct=null;
   try{
-    if(STATE_BOX.QLD.contains(ll) && !STATE_BOX.NSW.contains(ll)){ ids=await qldAddressLots(r, ll); st='QLD'; }
-    else if(STATE_BOX.NSW.contains(ll) && !STATE_BOX.QLD.contains(ll)){ ids=await nswPropertyLots(ll); st='NSW'; }
-    else { ids=await qldAddressLots(r, ll); st='QLD'; if(!ids.length){ ids=await nswPropertyLots(ll); st='NSW'; } }
+    const inQ=STATE_BOX.QLD.contains(ll), inN=STATE_BOX.NSW.contains(ll);
+    if(inQ){ say('Looking up the address on QLD Globe…'); ids=(await within(qldAddressLots(r, ll), 20000))||[]; st='QLD'; }
+    if(!ids.length && inN){ say('Finding the NSW property and its lots…'); direct=(await within(nswPropertyLots(ll), 30000))||[]; st='NSW'; ids=direct.map(l=>l.id); }
   }catch(e){ console.warn('address property lookup', e); }
-  if(!ids.length){ const at=await parcelAt(ll).catch(()=>[]); if(at.length===1){ ids=[at[0].raw]; st=at[0].st; } }
-  if(!ids.length){ map.closePopup(); parcelPopup(ll, []); return; }
+  if(!ids.length){ say('Finding the parcel…'); const at=(await within(parcelAt(ll).catch(()=>[]), 20000))||[]; if(at.length===1){ ids=[at[0].raw]; st=at[0].st; direct=null; } }
+  if(!ids.length){ map.closePopup(); parcelPopup(ll, []); toast('Could not find the whole property for this address. Tap the parcel to map it.', true); return; }
   const have=props.find(p=>ids.every(id=>p.lots.some(l=>l.id.replace(/\/\/+/,'/')===String(id).replace(/\/\/+/,'/'))));
   if(have){ map.closePopup(); zoomTo(have); openProp(have.id,true); showPropPopup(have, ll); return; }
   const nm=niceCase(String(r.name).split(',').slice(0,2).join(',').trim()) || 'Property';
   const p={id:uid(), name:nm, cat:selCat, color:selCol, fill:0.25, lots:[], area:0, created:Date.now()};
-  const n=await addLotsTo(p, ids, st||'auto');
+  say(`Mapping ${ids.length} lot${ids.length===1?'':'s'}…`);
+  let n=0;
+  if(direct && direct.length){ p.lots=mergeLots(direct); n=p.lots.length; recalc(p); }
+  else n=(await within(addLotsTo(p, ids, st||'auto'), 45000))||0;
   if(!n){ map.closePopup(); parcelPopup(ll, []); return; }
   props.push(p); save(); drawProp(p); openId=p.id; renderList(); zoomTo(p); checkTitles(p,{fresh:true});
   const c=geoBounds(p.lots.map(l=>l.geo)).getCenter();
