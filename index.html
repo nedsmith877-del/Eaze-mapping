@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="202612030302">
+<meta name="app-version" content="202612150200">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Easy Mapping</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -159,15 +159,7 @@ body.snapping #snapbtn{display:none}
 .linkrow a{color:var(--blue2);font-weight:600;text-decoration:none;font-size:12px}
 .salegrid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
 .lyr.dis{opacity:.45}
-.dbrec{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:8px 0;background:rgba(255,255,255,.03)}
-.dbrec .h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
-.dbrec .h span.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dbrec .t{font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;color:#fff;flex:none}
-.dbrec .m{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
-.dbrec .m b{color:var(--text);font-weight:600}
-.dbfil{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.dbfil button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
-.dbfil button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
 .tchk{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.03)}
 .tchk h4{margin:0 0 4px;font-size:12.5px;display:flex;align-items:center;gap:8px}
 .tchk h4 span{flex:1}
@@ -226,6 +218,41 @@ body.placing #map{cursor:crosshair}
 .lawd .lbl{font-weight:700;color:#00213F;font-size:12.5px;margin:4px 0 4px}
 .lawd textarea{width:100%;min-height:170px;background:#f7fafc;color:#111;border:1px solid #c9d6df;border-radius:6px;padding:6px;font:13px/1.45 Arial,Helvetica,sans-serif}
 .lawd .bignum{font-size:15px;font-weight:700;color:#00213F;margin-top:8px}
+#wuview{position:absolute;z-index:1090;left:474px;right:14px;top:14px;bottom:14px;display:none;flex-direction:column;border-radius:16px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden}
+#side.hidden ~ #wuview{left:58px}
+@media (max-width:900px){ #wuview{left:8px;right:8px;top:8px;bottom:8px;z-index:1150} }
+#wuview .wubar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#wuview .wuscroll{flex:1;overflow:auto;padding:14px;background:#e9edf1}
+#wudoc{max-width:960px;margin:0 auto;background:#fff;color:#000;padding:18px;border-radius:6px;font:13px/1.4 Arial,Helvetica,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.wut{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.wut td,.wut th{padding:2px 6px;vertical-align:top;text-align:left;font-weight:400}
+.wut .n{text-align:right;white-space:nowrap}
+.wut tr.bar td{background:#00213F;color:#fff;font-weight:700;font-size:14px;padding:3px 8px}
+.wut tr.sub th{background:#B4D7EB;color:#000;font-weight:700;vertical-align:bottom;padding:3px 6px}
+.wut tr.sub th.n{text-align:right;white-space:normal}
+.wut tr.vals td{font-weight:700}
+.wut tr.lh td{font-weight:700;padding-top:6px}
+.wut td.body{padding:6px 6px 4px}
+.wut td.pic{text-align:right;padding-top:6px}
+.wut td.pic img{width:100%;max-width:300px;aspect-ratio:4/3;object-fit:cover;display:inline-block}
+.wut .noimg{font-size:11px;color:#777;border:1px dashed #bbb;padding:30px 8px;text-align:center}
+.wut textarea{width:100%;border:1px solid transparent;border-radius:4px;background:transparent;color:#000;font:13px/1.4 Arial,Helvetica,sans-serif;padding:3px 4px;margin:0 0 8px;resize:none;overflow:hidden;min-height:0}
+.wut textarea:hover,.wut .ed:hover{border-color:#cfd8df;background:#fafcfd}
+.wut textarea:focus,.wut .ed:focus{outline:none;border-color:#009FDF;background:#f4fbff;box-shadow:none}
+.wut tr.bar .ed{border:1px solid transparent;border-radius:3px;outline:none}
+.wut tr.bar .ed:hover,.wut tr.bar .ed:focus{background:#0a3359;border-color:#2a5b86}
+.wut input{width:80px;border:1px solid #cfd8df;border-radius:3px;padding:1px 4px;font:inherit;color:#000;background:#f7fafc;text-align:right}
+.wut input.desc{width:100%;text-align:left;border-color:transparent;background:transparent}
+.wut input.desc:hover,.wut input.desc:focus{border-color:#cfd8df;background:#f7fafc}
+.wut input.area{font-weight:700;width:90px}
+.wut .idx{white-space:nowrap}
+.wut td.tot{font-weight:700;border-top:1.5px solid #000}
+.wut td.x button{border:0;background:none;color:#a33;cursor:pointer;font-size:15px;line-height:1}
+.wut .addrow{border:1px dashed #9bb;background:#f4f9fc;color:#00213F;border-radius:4px;padding:2px 8px;font:12px Arial,sans-serif;cursor:pointer;margin-top:4px}
+.wusrc{margin-top:16px;border-top:1px solid #dde3e8;padding-top:10px;font-size:12px;color:#333}
+.wusrc ul{margin:4px 0 8px;padding-left:18px}
+.wusrc summary{cursor:pointer;color:#00213F;font-weight:600;margin-top:4px}
+body.snapping #wuview{display:none!important}
 #ovsum{position:absolute;z-index:1000;right:10px;bottom:28px;width:330px;max-width:calc(100% - 20px);max-height:48vh;display:none;flex-direction:column;border-radius:16px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.45);color:var(--text);font-size:12.5px}
 #ovsum .oh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700;font-size:13.5px}
 #ovsum .oh span{flex:1}
@@ -266,21 +293,15 @@ body.snapping #ovsum{display:none!important}
       <div><h1>Easy Mapping</h1><small>QLD &amp; NSW lot / plan mapping</small></div>
     </header>
     <nav id="tabs">
-      <button data-tab="db">Database</button>
       <button data-tab="props" class="on">Properties</button>
       <button data-tab="layers">Layers</button>
       <button data-tab="sales">Sales map</button>
+      <button data-tab="wu" title="Sale write-up">Write-up</button>
       <button data-tab="cc" title="Carrying capacity">Capacity</button>
       <button data-tab="data">Export</button>
     </nav>
 
     <!-- PROPERTIES -->
-    <section class="pane" id="pane-db">
-      <h2 style="margin-top:0">Sales &amp; quotes database</h2>
-      <p class="hint" style="font-size:12.5px;margin-top:0">A shared list everyone using Easy Mapping can see. Save properties to it from the Properties tab, then map any saved record again later.</p>
-      <div id="dbsetup"></div>
-      <div id="dbbody"></div>
-    </section>
     <section class="pane on" id="pane-props">
       <div class="entry">
         <h2 style="margin-top:0">Find titles</h2>
@@ -367,6 +388,38 @@ body.snapping #ovsum{display:none!important}
       <div id="stable"></div>
     </section>
 
+    <!-- SALE WRITE-UP -->
+    <section class="pane" id="pane-wu">
+      <h2>Sale write-up</h2>
+      <p class="hint" style="font-size:12.5px;margin-top:0">Paste the sale listing link and the lots and plans. Easy Mapping maps the sale, measures the land types, works out the distances to towns, the road access and the lie of the land, and drafts the write-up in the standard sale format for you to check.</p>
+      <label for="wupick">Write-up</label>
+      <select id="wupick"></select>
+      <label for="wuLink">Sale listing link</label>
+      <input type="text" id="wuLink" inputmode="url" placeholder="https://www.realestate.com.au/…">
+      <label for="wuLots">Lots and plans</label>
+      <textarea id="wuLots" style="min-height:48px" placeholder="e.g. 3RP123456, 4RP123456 or 1/DP754321"></textarea>
+      <div class="salegrid">
+        <div><label for="wuNo">Sale number</label><input type="text" id="wuNo" placeholder="e.g. 3"></div>
+        <div><label for="wuName">Property name</label><input type="text" id="wuName" placeholder="e.g. Remilton"></div>
+        <div><label for="wuPrice">Sale price</label><input type="text" id="wuPrice" inputmode="decimal" placeholder="e.g. 4m"></div>
+        <div><label for="wuDate">Sale date</label><input type="date" id="wuDate"></div>
+        <div><label for="wuVendor">Vendor</label><input type="text" id="wuVendor" placeholder="Seller"></div>
+        <div><label for="wuBuyer">Purchaser</label><input type="text" id="wuBuyer" placeholder="Buyer"></div>
+      </div>
+      <label for="wuAddr">Address</label>
+      <input type="text" id="wuAddr" placeholder="Filled in from the link or the map if left blank">
+      <details style="margin-top:10px"><summary style="cursor:pointer;font-size:12px;color:var(--muted)">Listing text (if the link can't be read)</summary>
+        <textarea id="wuText" style="min-height:90px;margin-top:6px" placeholder="Open the listing, press Ctrl+A then Ctrl+C, and paste it here. Used for fencing, water, structures and development."></textarea>
+      </details>
+      <div class="acts">
+        <button class="btn" id="wugo">Create write-up</button>
+        <button class="btn sec" id="wushow" style="display:none">Show write-up</button>
+        <button class="btn sec" id="wudel" style="display:none;color:var(--danger)">Delete</button>
+      </div>
+      <div id="wustatus"></div>
+      <div class="hint">The sale is also added to your properties as a Sale, so it shows on the sales map. The link is read through a free public web reader; many listing sites block this, so pasting the listing text is the reliable way. Distances, road and land types are worked out from the map: check them before use.</div>
+    </section>
+
     <!-- CARRYING CAPACITY -->
     <section class="pane" id="pane-cc">
       <h2>Land types &amp; carrying capacity</h2>
@@ -416,6 +469,9 @@ body.snapping #ovsum{display:none!important}
   <div id="mapkey"><div class="kh" id="mapkeyh"><span>🗺️ Map key</span><b id="mapkeytog">–</b></div><div class="kb" id="mapkeyb"></div></div>
   <div id="newver">A newer version of Easy Mapping is ready. Tap to update.</div>
   <div id="lblhint">Zoom in closer to see lot &amp; plan numbers</div>
+  <div id="wuview"><div class="wubar"><b>Sale write-up</b><span style="flex:1"></span>
+    <button class="btn small" id="wucopy">Copy for Word / Excel</button><button class="btn sec small" id="wucopyimg">Copy map image</button><button class="btn sec small" id="wusaveimg">Save map image</button><button class="btn sec small" id="wuprint">Print / PDF</button><button class="btn sec small" id="wuredraft">Re-draft text</button><button class="btn sec small" id="wuclose">✕ Back to map</button></div>
+    <div class="wuscroll"><div id="wudoc"></div></div></div>
   <div id="map"></div>
 </div>
 <div id="printsheet"></div>
@@ -801,7 +857,6 @@ function renderList(){
       el('div',{className:'row',style:'margin-top:8px'}, addIn, el('button',{className:'btn small',style:'flex:none',onclick:async e=>{ const v=addIn.value.trim(); if(!v) return; e.target.disabled=true; await addLotsTo(p, splitTitles(v), 'auto'); e.target.disabled=false; }},'Add lot')),
       el('div',{className:'acts'},
         el('button',{className:'btn small',onclick:()=>zoomTo(p)},'Zoom to'),
-        el('button',{className:'btn sec small',title:'Save to the shared sales & quotes database',onclick:e=>dbSaveProps([p], e.target)}, p.dbId?'✓ Saved to database (update)':'Save to database'),
         el('button',{className:'btn sec small',onclick:()=>download(`${safeName(kmlName(p))}.kml`, buildKML([p], kmlName(p)),'application/vnd.google-earth.kml+xml')},'Google Earth (.kml)'),
         el('button',{className:'btn small',onclick:e=>runReport(p, e.target.closest('.body').querySelector('.report'))},'Land, vegetation & flood report'),
         el('button',{className:'btn sec small',onclick:()=>{ if(!confirmSafe(`Delete ${p.name}?`)) return; props=props.filter(x=>x!==p); if(propLayers[p.id]) propGroup.removeLayer(propLayers[p.id]); delete propLayers[p.id]; save(); renderList(); }},'Delete')),
@@ -927,139 +982,6 @@ function titlePanel(p){
   nv.onclick=()=> location.replace(location.pathname+'?v='+encodeURIComponent(latest||Date.now())+location.hash);
   check(); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') check(); }); setInterval(check, 30*60*1000);
 })();
-
-/* ---------- shared sales & quotes database (Google Sheet + Apps Script, free) ---------- */
-const DB_URL_DEFAULT = '';   // set once the shared Google Sheet web app is deployed
-const dbCfg = ()=>({url:(load(KEY+'-dburl','')||DB_URL_DEFAULT||'').trim(), key:load(KEY+'-dbkey','')||'', who:load(KEY+'-dbwho','')||''});
-let dbRecs = load(KEY+'-dbcache', []), dbState={q:'', type:'all', loading:false, err:null, at:load(KEY+'-dbcacheat',0)};
-async function dbFetch(method, body){
-  const c=dbCfg(); if(!c.url) throw new Error('The shared database is not connected yet');
-  const ac=new AbortController(); const t=setTimeout(()=>ac.abort(), 30000);
-  try{
-    const r = method==='GET' ? await fetch(c.url+(c.url.includes('?')?'&':'?')+'key='+encodeURIComponent(c.key)+'&t='+Date.now(), {signal:ac.signal})
-                             : await fetch(c.url, {method:'POST', body:JSON.stringify(Object.assign({key:c.key}, body)), signal:ac.signal});
-    const j = await r.json(); if(j.error) throw new Error(j.error); return j;
-  }catch(e){ throw e.name==='AbortError' ? new Error('the database took too long to answer') : (e instanceof TypeError ? new Error('could not reach the database (check the link)') : e); }
-  finally{ clearTimeout(t); }
-}
-function dbRecord(p){
-  const c = p.lots.length ? geoBounds(p.lots.map(l=>l.geo)).getCenter() : null;
-  const ha = p.area/10000, price = p.sale&&p.sale.price||'';
-  const loc = [...new Set(p.lots.map(l=>(l.attrs||{}).Locality).filter(Boolean))].map(titleCase).join(', ');
-  return {id:p.dbId||('r'+Date.now().toString(36)+uid()), savedAt:new Date().toISOString(), savedBy:dbCfg().who||'',
-    type:(catById(p.cat)||{}).name||'', name:p.name, price, saleDate:(p.sale&&p.sale.date)||'', areaHa:ha.toFixed(2),
-    pricePerHa: price&&ha ? Math.round(price/ha) : '', lots:p.lots.map(l=>l.id).join(', '), state:[...new Set(p.lots.map(l=>l.state))].join('/'),
-    locality:loc, lat:c?c.lat.toFixed(6):'', lon:c?c.lng.toFixed(6):'', notes:(p.sale&&p.sale.notes)||'',
-    data:JSON.stringify({v:1, cat:p.cat, color:p.color, lots:p.lots.map(l=>({id:l.id, st:l.state})), sale:p.sale||{}, titleArea:p.titleArea||null})};
-}
-async function dbSaveProps(list, btn){
-  list=list.filter(p=>p.lots.length); if(!list.length){ toast('Nothing to save', true); return; }
-  if(!dbCfg().url){ toast('Connect the shared database first (Database tab)', true); switchTab('db'); return; }
-  const old = btn && btn.textContent; if(btn){ btn.disabled=true; btn.textContent='Saving…'; }
-  try{
-    const recs=list.map(dbRecord);
-    await dbFetch('POST', {action:'save', records:recs});
-    list.forEach((p,i)=>{ p.dbId=recs[i].id; }); save(); renderList();
-    recs.forEach(r=>{ const i=dbRecs.findIndex(x=>x.id===r.id); if(i>=0) dbRecs[i]=r; else dbRecs.push(r); }); dbStore();
-    toast(list.length===1 ? `Saved ${list[0].name} to the database` : `Saved ${list.length} properties to the database`);
-    if($('#pane-db').classList.contains('on')) renderDB();
-  }catch(e){ toast('Could not save: '+e.message, true); if(btn){ btn.disabled=false; btn.textContent=old; } }
-}
-function dbStore(){ store(KEY+'-dbcache', dbRecs); drawDBMarkers(); }
-let dbShow = load(KEY+'-dbshow', true), dbLayer=null;
-function dbPopup(r){
-  const ha=+r.areaHa||0, price=+r.price||0; const cat=CATEGORIES.find(c=>c.name===r.type);
-  const onMap=props.some(p=>p.dbId===r.id);
-  const btn=el('button',{className:'btn small',style:'margin-top:6px',onclick:e=>{ map.closePopup(); dbMap(r, e.target); }}, onMap?'Show property':'Show boundary');
-  return el('div',{style:'min-width:190px'},
-    el('div',{style:'font-weight:700;font-size:14px;margin-bottom:2px'}, r.name||'Saved property'),
-    el('span',{style:`display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;color:#fff;background:${cat?cat.hex:'#767171'}`}, r.type||'Other'),
-    price? el('div',{style:'margin-top:6px;font-size:13px'}, el('b',null, money(price)), r.saleDate? ' · '+fmtDate(r.saleDate) : '') : (r.saleDate? el('div',{style:'margin-top:6px'}, fmtDate(r.saleDate)) : null),
-    (price&&ha)? el('div',{style:'color:var(--muted);font-size:12px'}, `${money(price/ha)}/ha · ${money(price/(ha*2.4710538))}/ac`) : null,
-    ha? el('div',{style:'color:var(--muted);font-size:12px'}, `${fmt(ha)} ha (${fmt(ha*2.4710538,0)} ac)${r.locality?' · '+r.locality:''}`) : null,
-    r.notes? el('div',{style:'font-size:12px;margin-top:4px'}, '📝 '+r.notes) : null,
-    el('div',{style:'color:var(--muted);font-size:11px;margin-top:4px'}, r.lots),
-    btn);
-}
-function drawDBMarkers(){
-  if(dbLayer){ map.removeLayer(dbLayer); dbLayer=null; }
-  if(!dbShow || !dbCfg().url) return;
-  if(!map.getPane('dbpane')){ map.createPane('dbpane'); map.getPane('dbpane').style.zIndex=640; }
-  dbLayer=L.layerGroup(dbRecs.filter(r=>r.lat!==''&&r.lat!=null&&!isNaN(+r.lat)).map(r=>{ const cat=CATEGORIES.find(c=>c.name===r.type);
-    const m=L.circleMarker([+r.lat,+r.lon],{pane:'dbpane',radius:8,color:'#fff',weight:2,fillColor:cat?cat.hex:'#767171',fillOpacity:1});
-    m.bindTooltip(`${r.name}${+r.price?' · '+money(+r.price):''}`,{direction:'top',offset:[0,-8]});
-    m.bindPopup(()=>dbPopup(r));
-    m.on('click',e=>L.DomEvent.stopPropagation(e)); m.on('popupopen',()=>m.closeTooltip());
-    return m; })).addTo(map);
-}
-async function dbLoad(){
-  if(dbState.loading) return; dbState.loading=true; dbState.err=null; renderDB();
-  try{ const j=await dbFetch('GET'); dbRecs=(j.records||[]); dbState.at=Date.now(); dbStore(); store(KEY+'-dbcacheat', dbState.at); }
-  catch(e){ dbState.err=e.message; }
-  dbState.loading=false; renderDB(); drawDBMarkers(); if(typeof renderMapKey==='function') renderMapKey();
-}
-async function dbMap(r, btn){
-  const have=props.find(p=>p.dbId===r.id); if(have){ switchTab('props'); openProp(have.id,true); zoomTo(have); return; }
-  let d={}; try{ d=JSON.parse(r.data||'{}'); }catch(e){}
-  const cat=catById(d.cat) || CATEGORIES.find(c=>c.name.toLowerCase()===String(r.type).toLowerCase()) || CATEGORIES[0];
-  const p={id:uid(), dbId:r.id, name:r.name||'Saved property', cat:cat.id, color:d.color||cat.hex, fill:0.25, lots:[], area:0, created:Date.now(), sale:d.sale||{price:+r.price||null, date:r.saleDate||'', notes:r.notes||''}};
-  const raws=(d.lots&&d.lots.length) ? d.lots : String(r.lots||'').split(/\s*,\s*/).filter(Boolean).map(id=>({id, st:'auto'}));
-  if(btn){ btn.disabled=true; btn.textContent='Mapping…'; }
-  for(const st of ['QLD','NSW','auto']){ const ids=raws.filter(x=>(x.st||'auto')===st).map(x=>x.id); if(ids.length) await addLotsTo(p, ids, st); }
-  if(btn){ btn.disabled=false; btn.textContent='Map it'; }
-  if(p.lots.length){ props.push(p); save(); drawProp(p); openId=p.id; renderList(); zoomTo(p); toast(`Mapped ${p.name}`); renderDB(); }
-}
-async function dbDelete(r){
-  if(!confirmSafe(`Delete ${r.name} from the shared database for everyone?`)) return;
-  try{ await dbFetch('POST', {action:'delete', id:r.id}); dbRecs=dbRecs.filter(x=>x.id!==r.id); dbStore(); props.forEach(p=>{ if(p.dbId===r.id) delete p.dbId; }); save(); renderList(); renderDB(); toast('Deleted from the database'); }
-  catch(e){ toast('Could not delete: '+e.message, true); }
-}
-function renderDBSetup(){
-  const c=dbCfg(); const box=$('#dbsetup');
-  const url=el('input',{type:'url',value:load(KEY+'-dburl','')||'',placeholder:'https://script.google.com/macros/s/…/exec'});
-  const key=el('input',{type:'password',value:c.key,placeholder:'Team passcode (if one is set)'});
-  const who=el('input',{type:'text',value:c.who,placeholder:'e.g. Ned'});
-  const form=el('div',null,
-    DB_URL_DEFAULT? null : el('div',null, el('label',null,'Database link (from the Google Sheet setup)'), url),
-    el('label',null,'Team passcode'), key, el('label',null,'Your name (shown as "saved by")'), who,
-    el('div',{className:'acts'}, el('button',{className:'btn small',onclick:()=>{ store(KEY+'-dburl', url.value.trim()); store(KEY+'-dbkey', key.value); store(KEY+'-dbwho', who.value.trim()); toast('Database settings saved'); renderDB(true); }},'Save settings')));
-  box.replaceChildren(el('details',{open:!c.url,className:'entry',style:'padding:10px 12px;margin-bottom:10px'}, el('summary',{style:'cursor:pointer;font-weight:600;font-size:13px'}, c.url? '⚙️ Database settings' : '🔌 Connect the shared database'), form));
-}
-function renderDB(refresh){
-  if(!$('#dbbody')) return;
-  renderDBSetup();
-  const c=dbCfg(); const body=$('#dbbody');
-  if(!c.url){ body.replaceChildren(el('div',{className:'hint'},'Not connected yet. Paste the database link above once the Google Sheet is set up.')); return; }
-  if(refresh && !dbState.loading && Date.now()-dbState.at>15000){ dbLoad(); return; }
-  const types=['all',...CATEGORIES.map(c=>c.name)];
-  const q=dbState.q.toLowerCase();
-  const list=dbRecs.filter(r=> (dbState.type==='all' || String(r.type)===dbState.type) && (!q || [r.name,r.lots,r.locality,r.notes,r.savedBy].join(' ').toLowerCase().includes(q)))
-    .sort((a,b)=> String(b.saleDate||b.savedAt).localeCompare(String(a.saleDate||a.savedAt)));
-  const search=el('input',{type:'text',inputMode:'search',style:'margin:8px 0 0',value:dbState.q,placeholder:'Search name, lot/plan, locality, notes…',oninput:e=>{ dbState.q=e.target.value; clearTimeout(dbState.t); dbState.t=setTimeout(()=>{ renderDB(); const s=$('#dbbody input[type=search]'); if(s){ s.focus(); s.setSelectionRange(s.value.length,s.value.length); } },250); }});
-  const fil=el('div',{className:'dbfil'}, types.map(t=>el('button',{className:dbState.type===t?'on':'',onclick:()=>{ dbState.type=t; renderDB(); }}, t==='all'?`All (${dbRecs.length})`:`${t} (${dbRecs.filter(r=>r.type===t).length})`)));
-  const tog=el('label',{className:'lyr',style:'margin:0 0 8px;color:var(--text)'}, el('input',{type:'checkbox',checked:dbShow,onchange:e=>{ dbShow=e.target.checked; store(KEY+'-dbshow',dbShow); drawDBMarkers(); }}), el('span',null,'Show saved sales & quotes on the map'));
-  const head=el('div',{className:'acts',style:'margin-top:0'},
-    el('button',{className:'btn small',onclick:e=>dbSaveProps(props, e.target)},'Save all properties on the map'),
-    el('button',{className:'btn sec small',onclick:()=>dbLoad()}, dbState.loading? 'Loading…' : '↻ Refresh'));
-  const rows=list.map(r=>{ const cat=CATEGORIES.find(c=>c.name===r.type); const onMap=props.some(p=>p.dbId===r.id);
-    const ha=+r.areaHa||0, price=+r.price||0;
-    return el('div',{className:'dbrec'},
-      el('div',{className:'h'}, el('span',{className:'t',style:`background:${cat?cat.hex:'#767171'}`}, r.type||'Other'), el('span',{className:'n',title:r.name}, r.name)),
-      el('div',{className:'m'},
-        price? el('span',null, el('b',null, money(price)), r.saleDate?` · ${fmtDate(r.saleDate)}`:'', ha?` · ${money(price/ha)}/ha`:'', el('br')) : null,
-        ha? `${fmt(ha)} ha (${fmt(ha*2.4710538,0)} ac)` : '', r.locality?` · ${r.locality}`:'', r.state?` · ${r.state}`:'', el('br'),
-        el('span',{style:'font-size:11px'}, r.lots), r.notes? el('div',null, '📝 '+r.notes) : null,
-        el('div',{style:'font-size:11px'}, `Saved${r.savedBy?' by '+r.savedBy:''}${r.savedAt?' · '+new Date(r.savedAt).toLocaleDateString('en-AU'):''}`)),
-      el('div',{className:'acts',style:'margin-top:6px'},
-        el('button',{className:'btn small',onclick:e=>dbMap(r, e.target)}, onMap?'Show on map':'Map it'),
-        el('button',{className:'btn sec small',onclick:()=>dbDelete(r)},'Delete')));
-  });
-  body.replaceChildren(...[tog, head, el('div',{className:'hint',style:'margin:8px 0 0'},'Click a dot on the map to see the price, date and name. The list below has the same records.'), search, fil,
-    dbState.err? el('div',{className:'hint',style:'color:var(--danger)'}, 'Could not load the database: '+dbState.err+(dbRecs.length?' Showing the last copy downloaded.':'')) : null,
-    dbState.loading && !dbRecs.length? el('div',{className:'hint'}, el('span',{className:'spin'}),' Loading…') : null,
-    rows.length? el('div',null, rows) : (!dbState.loading? el('div',{className:'empty'}, dbRecs.length?'No records match.':'Nothing saved yet. Use "Save to database" on a property, or "Save all properties on the map".') : null),
-    dbState.at? el('div',{className:'hint',style:'margin-top:8px'}, `Updated ${new Date(dbState.at).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`) : null].filter(Boolean));
-}
 
 /* ---------- add property ---------- */
 /* lookup cache: repeat searches load instantly */
@@ -2223,7 +2145,6 @@ async function renderMapKey(){
     CATEGORIES.filter(c=>usedCats.includes(c.id)).forEach(c=>{ const cols=[...new Set(props.filter(p=>p.cat===c.id).map(p=>p.color))];
       parts.push(el('div',{className:'keyrow'}, ...cols.slice(0,3).map(col=>el('i',{className:'sw2',style:`background:${col}55;border:2px solid ${col}`})), c.name)); });
   }
-  if(dbShow && dbCfg().url && dbRecs.length){ parts.push(el('div',{className:'kt'},'Saved sales & quotes')); [...new Set(dbRecs.map(r=>r.type))].forEach(t=>{ const c=CATEGORIES.find(x=>x.name===t); parts.push(el('div',{className:'keyrow'}, el('i',{className:'sw2',style:`background:${c?c.hex:'#767171'};border-radius:50%;width:12px;border:2px solid #fff`}), t||'Other')); }); }
   if(photos && photos.some(p=>p.lat!=null)) parts.push(el('div',{className:'keyrow'}, el('i',{className:'sw2',style:'background:#ED7D31;border-radius:50%;width:12px;border:2px solid #fff'}), 'Site photo'));
   for(const o of act){
     parts.push(el('div',{className:'kt'}, o.name));
@@ -2290,7 +2211,7 @@ async function renderLegend(){
 }
 
 /* ---------- tabs ---------- */
-function switchTab(t){ if(t==='sales') renderSalesTab(); if(t==='cc') renderCC(); if(t==='db') renderDB(true); document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t)); }
+function switchTab(t){ if(t==='sales') renderSalesTab(); if(t==='cc') renderCC(); if(t==='wu') renderWU(); else if($('#wuview')) $('#wuview').style.display='none'; document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t)); }
 document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 
 /* ---------- export / import ---------- */
@@ -2357,8 +2278,369 @@ $('#clearall').onclick=()=>{ if(!props.length||!confirmSafe('Remove all properti
 $('#pnamecase').onclick=()=>{ $('#pname').value=niceCase($('#pname').value); };
 $('#pname').addEventListener('change',()=>{ const v=$('#pname').value; if(isShouty(v)) $('#pname').value=niceCase(v); });
 $('#pname').addEventListener('paste',()=>setTimeout(()=>{ const v=$('#pname').value; if(isShouty(v)) $('#pname').value=niceCase(v); },0));
+/* ---------- sale write-up ---------- */
+const WKEY = KEY+'-writeups';
+let wus = load(WKEY, []), wuCur = load(WKEY+'-cur', null);
+const wuImg = {};
+function wuSave(){ try{ localStorage.setItem(WKEY, JSON.stringify(wus)); }catch(e){ toast('Browser storage is full. Delete some old write-ups.', true); } store(WKEY+'-cur', wuCur); }
+const wuGet = ()=> wus.find(w=>w.id===wuCur) || null;
+// regional service towns used for "x radial kilometres north-west of Town" (approximate town centres)
+const TOWNS = [
+ ['Goondiwindi',-28.547,150.308],['St George',-28.037,148.581],['Dalby',-27.182,151.265],['Toowoomba',-27.560,151.951],['Warwick',-28.215,152.035],['Stanthorpe',-28.655,151.934],
+ ['Chinchilla',-26.740,150.629],['Miles',-26.658,150.187],['Roma',-26.573,148.787],['Mitchell',-26.489,147.976],['Charleville',-26.403,146.239],['Cunnamulla',-28.069,145.685],
+ ['Dirranbandi',-28.585,148.227],['Mungindi',-28.979,148.989],['Surat',-27.152,149.068],['Taroom',-25.639,149.798],['Wandoan',-26.123,149.962],['Injune',-25.842,148.567],
+ ['Tara',-27.278,150.460],['Millmerran',-27.880,151.270],['Inglewood',-28.415,151.079],['Texas',-28.854,151.169],['Pittsworth',-27.717,151.633],['Oakey',-27.433,151.717],
+ ['Kingaroy',-26.541,151.838],['Nanango',-26.672,152.001],['Murgon',-26.242,151.942],['Gatton',-27.558,152.279],['Esk',-27.238,152.419],['Kilcoy',-26.943,152.565],
+ ['Boonah',-27.997,152.682],['Beaudesert',-27.988,152.996],['Gympie',-26.190,152.666],['Maryborough',-25.540,152.702],['Hervey Bay',-25.288,152.853],['Childers',-25.237,152.278],
+ ['Bundaberg',-24.866,152.349],['Gayndah',-25.625,151.612],['Mundubbera',-25.592,151.301],['Eidsvold',-25.370,151.120],['Monto',-24.864,151.121],['Biloela',-24.399,150.514],
+ ['Theodore',-24.946,150.075],['Moura',-24.572,149.967],['Gladstone',-23.843,151.256],['Rockhampton',-23.378,150.514],['Emerald',-23.527,148.161],['Springsure',-24.115,148.088],
+ ['Clermont',-22.824,147.640],['Dysart',-22.583,148.350],['Moranbah',-22.002,148.047],['Mackay',-21.141,149.186],['Sarina',-21.417,149.217],['Proserpine',-20.402,148.581],
+ ['Bowen',-20.013,148.248],['Collinsville',-20.552,147.846],['Charters Towers',-20.076,146.261],['Townsville',-19.259,146.817],['Ingham',-18.650,146.160],['Hughenden',-20.844,144.200],
+ ['Richmond',-20.730,143.142],['Julia Creek',-20.656,141.746],['Cloncurry',-20.706,140.506],['Mount Isa',-20.726,139.493],['Winton',-22.390,143.037],['Longreach',-23.442,144.250],
+ ['Barcaldine',-23.555,145.288],['Aramac',-22.970,145.240],['Alpha',-23.650,146.640],['Blackall',-24.423,145.468],['Tambo',-24.884,146.254],['Augathella',-25.797,146.585],
+ ['Quilpie',-26.612,144.269],['Thargomindah',-27.995,143.819],['Windorah',-25.420,142.655],['Boulia',-22.912,139.910],['Georgetown',-18.292,143.548],['Normanton',-17.670,141.080],
+ ['Mareeba',-16.990,145.420],['Atherton',-17.268,145.475],['Cairns',-16.919,145.778],
+ ['Moree',-29.465,149.834],['Narrabri',-30.326,149.783],['Wee Waa',-30.226,149.441],['Gunnedah',-30.980,150.255],['Boggabri',-30.704,150.043],['Tamworth',-31.093,150.932],
+ ['Quirindi',-31.508,150.679],['Armidale',-30.513,151.665],['Walcha',-30.980,151.593],['Inverell',-29.777,151.112],['Glen Innes',-29.735,151.738],['Tenterfield',-29.049,152.019],
+ ['Warialda',-29.542,150.575],['Bingara',-29.869,150.572],['Barraba',-30.378,150.609],['Walgett',-30.023,148.115],['Lightning Ridge',-29.427,147.979],['Brewarrina',-29.960,146.860],
+ ['Bourke',-30.090,145.938],['Cobar',-31.495,145.838],['Nyngan',-31.561,147.194],['Coonamble',-30.955,148.388],['Gilgandra',-31.710,148.662],['Coonabarabran',-31.273,149.277],
+ ['Coolah',-31.826,149.719],['Scone',-32.050,150.869],['Muswellbrook',-32.265,150.888],['Singleton',-32.565,151.172],['Maitland',-32.733,151.557],['Newcastle',-32.928,151.782],
+ ['Gloucester',-32.008,151.960],['Taree',-31.900,152.460],['Port Macquarie',-31.430,152.910],['Kempsey',-31.080,152.840],['Grafton',-29.690,152.933],['Casino',-28.867,153.048],
+ ['Lismore',-28.813,153.277],['Mudgee',-32.594,149.587],['Gulgong',-32.363,149.532],['Dubbo',-32.257,148.601],['Narromine',-32.233,148.240],['Wellington',-32.556,148.944],
+ ['Warren',-31.700,147.833],['Orange',-33.283,149.100],['Bathurst',-33.419,149.577],['Lithgow',-33.480,150.158],['Parkes',-33.137,148.175],['Forbes',-33.384,148.008],
+ ['Condobolin',-33.088,147.149],['Lake Cargelligo',-33.299,146.372],['Hillston',-33.483,145.533],['West Wyalong',-33.924,147.205],['Temora',-34.448,147.535],['Young',-34.313,148.301],
+ ['Cowra',-33.834,148.691],['Grenfell',-33.895,148.163],['Goulburn',-34.754,149.718],['Crookwell',-34.458,149.471],['Yass',-34.839,148.910],['Cootamundra',-34.641,148.028],
+ ['Junee',-34.868,147.583],['Wagga Wagga',-35.108,147.360],['Gundagai',-35.065,148.105],['Tumut',-35.303,148.224],['Cooma',-36.235,149.125],['Bombala',-36.912,149.239],
+ ['Bega',-36.674,149.842],['Braidwood',-35.441,149.799],['Canberra',-35.281,149.130],['Albury',-36.074,146.914],['Corowa',-35.994,146.388],['Holbrook',-35.725,147.311],
+ ['Narrandera',-34.748,146.551],['Leeton',-34.553,146.404],['Griffith',-34.290,146.040],['Hay',-34.506,144.844],['Deniliquin',-35.533,144.958],['Finley',-35.646,145.572],
+ ['Jerilderie',-35.356,145.729],['Balranald',-34.638,143.561],['Wentworth',-34.107,141.918],['Broken Hill',-31.954,141.454],['Wilcannia',-31.558,143.379],['Moss Vale',-34.548,150.371],['Nowra',-34.880,150.600]
+];
+const CAPITALS = {QLD:['Brisbane',-27.470,153.025], NSW:['Sydney',-33.869,151.209]};
+function bearingDeg(a,b){ const p1=rad(a[0]), p2=rad(b[0]), dl=rad(b[1]-a[1]); const y=Math.sin(dl)*Math.cos(p2), x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl); return (Math.atan2(y,x)*180/Math.PI+360)%360; }
+function kmBetween(a,b){ const dp=rad(b[0]-a[0]), dl=rad(b[1]-a[1]); const h=Math.sin(dp/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dl/2)**2; return 2*6371*Math.asin(Math.sqrt(h)); }
+const DIR8=['north','north-east','east','south-east','south','south-west','west','north-west'];
+const radialKm = km=> km>=20? Math.round(km/5)*5 : Math.max(1,Math.round(km));
+function townDistances(c, st){
+  const one=(name,lat,lon)=>({name, km:kmBetween([lat,lon],c), dir:DIR8[Math.round(bearingDeg([lat,lon],c)/45)%8]});
+  const near=TOWNS.map(t=>one(t[0],t[1],t[2])).sort((a,b)=>a.km-b.km).slice(0,2);
+  const cap=CAPITALS[st]||CAPITALS.QLD; near.push(one(cap[0],cap[1],cap[2])); return near;
+}
+/* listing link + text */
+function slugAddress(link){
+  try{ const u=new URL(link); const segs=u.pathname.split('/').filter(Boolean).reverse();
+    for(const sg of segs){ const w=decodeURIComponent(sg).toLowerCase().replace(/[-_]\d{5,}$/,'').replace(/^property-[a-z+]+-/,'').split(/[-_+]/).filter(Boolean);
+      const i=w.findIndex(x=>x==='qld'||x==='nsw'); if(i<0) continue;
+      if(/^property-/.test(sg)) return {locality:titleCase(w.slice(i+1).join(' ')), state:w[i].toUpperCase()};
+      return {words:titleCase(w.slice(0,i).join(' ')), state:w[i].toUpperCase()};
+    } }catch(e){} return null;
+}
+function htmlText(html){
+  const d=new DOMParser().parseFromString(html,'text/html');
+  const meta=[...d.querySelectorAll('meta[property="og:title"],meta[name="description"],meta[property="og:description"]')].map(m=>m.getAttribute('content')).filter(Boolean);
+  const ld=[...d.querySelectorAll('script[type="application/ld+json"]')].map(s=>{ try{ const j=JSON.parse(s.textContent); return [j.name, j.description].filter(Boolean).join('. '); }catch(e){ return ''; } }).filter(Boolean);
+  d.querySelectorAll('script,style,noscript,svg,nav,footer').forEach(n=>n.remove());
+  d.querySelectorAll('p,div,li,br,h1,h2,h3,h4,h5,section,article,tr').forEach(n=>n.append('\n'));
+  return [...meta, ...ld, (d.body? d.body.textContent : '')].join('\n').replace(/[ \t ]+/g,' ').replace(/\n\s*(?=\n)/g,'').replace(/\n{2,}/g,'\n').trim();
+}
+async function fetchListing(link){
+  const via=[u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u), u=>'https://corsproxy.io/?url='+encodeURIComponent(u)];
+  for(const v of via){
+    const ac=new AbortController(); const t=setTimeout(()=>ac.abort(),15000);
+    try{ const r=await fetch(v(link),{signal:ac.signal}); if(!r.ok) continue; const txt=htmlText(await r.text());
+      if(txt.length>600 && !/captcha|access denied|are you a robot|verify you are human|enable javascript to/i.test(txt.slice(0,3000))) return txt; }
+    catch(e){} finally{ clearTimeout(t); }
+  }
+  return '';
+}
+const NUMW={a:1,an:1,one:1,single:1,two:2,twin:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,twenty:20};
+const NUMRE='(\\d{1,3}|one|two|twin|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|twenty)';
+function countOf(T, word){
+  let best=0; const re=new RegExp('\\b'+NUMRE+'\\s*(?:x\\s*)?((?:[a-z\\-’\']+\\s+){0,3}?)'+word,'gi'); let m;
+  while((m=re.exec(T))){ if(/bed|bath|bay|stand|car|\bha\b|acre|km|ml\b|megal|kw|tonne|year|metre|\bm\b|room|head/i.test(m[2])) continue; const n=/^\d/.test(m[1])? +m[1] : NUMW[m[1].toLowerCase()]; if(n>best && n<200) best=n; }
+  return best;
+}
+const STRUCTS = [
+  [/homesteads?/, 'homestead'], [/(?:dwellings?|residences?)\b/, 'dwelling'], [/cottages?/, 'cottage'],
+  [/(?:workers|managers|staff|shearers)[’']?\s*(?:quarters|accommodation)/, "workers' quarters", 'q'],
+  [/machinery sheds?/, 'machinery shed'], [/hay sheds?/, 'hay shed'], [/shearing sheds?/, 'shearing shed'], [/workshops?/, 'workshop'],
+  [/cattle yards?/, 'cattle yards', 'set'], [/sheep yards?/, 'sheep yards', 'set'], [/silos?\b/, 'grain silos', 'silo'], [/stables?\b/, 'stables', 'q']
+];
+function listingFacts(raw){
+  const T=String(raw||'').replace(/\s+/g,' '); const f={notes:{fence:[],water:[],struct:[],dev:[]}}; if(!T.trim()) return f;
+  const q=T.match(/[“"]([A-Z][A-Za-z' .&-]{2,30})[”"]/); if(q) f.name=q[1].trim();
+  const pm=[...T.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)\s*(m\b|mil|million|k\b)?/gi)].map(m=>{ let v=parseFloat(m[1].replace(/,/g,'')); const u=(m[2]||'').toLowerCase(); if(u.startsWith('m')) v*=1e6; else if(u==='k') v*=1e3; return v; }).filter(v=>v>=50000 && v<1e9);
+  if(pm.length) f.price=pm[0];
+  const am=[...T.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(ha|hectares?|acres?|ac)\b/gi)].map(m=>{ const v=parseFloat(m[1].replace(/,/g,'')); return /^a/i.test(m[2])? v/2.4710538 : v; }).filter(v=>v>1);
+  if(am.length) f.areaHa=Math.max(...am);
+  f.dams=countOf(T,'(?:earth\\s+)?dams?\\b'); f.bores=countOf(T,'bores?\\b'); f.paddocks=countOf(T,'paddocks?\\b');
+  f.creeks=[...new Set([...T.matchAll(/\b([A-Z][a-z]+(?: [A-Z][a-z]+)?) (Creek|River)\b/g)].map(m=>m[0]))].filter(x=>!/^(The|And|With|To|On|Of) /.test(x)).slice(0,3);
+  f.exclusion=/exclusion fenc|cluster fenc|wild dog fenc|dog.proof fenc/i.test(T);
+  f.structs=STRUCTS.filter(s=>s[0].test(T.toLowerCase())).map(([re,label,kind])=>{ const n=countOf(T, re.source);
+    if(kind==='q') return label; if(kind==='set') return n>1? `${n} sets of ${label}` : `a set of ${label}`; if(kind==='silo') return n>1? `${n} ${label}` : label;
+    return n>1? `${n} ${label}s` : (/^[aeiou]/.test(label)?'an ':'a ')+label; });
+  const crop=/cropping|cultivation|farming country|irrigat|wheat|sorghum|cotton|chickpea|barley/i.test(T), graze=/graz|cattle|breeding|fattening|backgrounding|livestock|sheep|wool/i.test(T);
+  const irr=/irrigat/i.test(T), beef=/cattle|beef|breeding|fattening|backgrounding/i.test(T), sheep=/sheep|wool|merino|lamb/i.test(T);
+  const g = beef&&!sheep? 'beef grazing' : sheep&&!beef? 'sheep grazing' : 'grazing';
+  f.ent = crop&&graze? `${irr?'irrigated':'dryland'} cropping and ${g}` : crop? `${irr?'irrigated':'dryland'} cropping` : graze? g : '';
+  f.cleared=/cleared|cultivation|improved pastures?|buffel|developed/i.test(T);
+  const z=T.match(/zon(?:ed|ing)\s*(?:is\s*)?(?:as\s*)?[“"']?([A-Z][A-Za-z ]{2,30}?)[”"']?(?:\s+zone)?\s*[.,;(]/i); if(z) f.zone=z[1].trim();
+  const sents=T.split(/(?<=[.!?])\s+/).filter(s=>s.length>12 && s.length<400);
+  const put=(k,re)=> sents.filter(s=>re.test(s)).slice(0,6).forEach(s=>{ if(!f.notes[k].includes(s)) f.notes[k].push(s); });
+  put('fence',/fenc|paddock|laneway/i); put('water',/\bdams?\b|bores?\b|creek|river|water|trough|tank|rainfall/i);
+  put('struct',/homestead|dwelling|house|cottage|shed|yards|silo|quarters|workshop/i); put('dev',/cleared|develop|cropping|cultivat|graz|carry|pasture|buffel|enterprise/i);
+  return f;
+}
+/* things worked out from the map */
+async function nearRoad(p){
+  const b=geoBounds(p.lots.map(l=>l.geo)); const d=0.012;
+  const s=(b.getSouth()-d).toFixed(5), w=(b.getWest()-d).toFixed(5), n=(b.getNorth()+d).toFixed(5), e=(b.getEast()+d).toFixed(5);
+  const q=`[out:json][timeout:25];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential)$"]["name"](${s},${w},${n},${e});out tags geom(${s},${w},${n},${e});`;
+  const ac=new AbortController(); const tm=setTimeout(()=>ac.abort(),30000);
+  let j; try{ const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ac.signal}); if(!r.ok) return null; j=await r.json(); } finally{ clearTimeout(tm); }
+  let pv=p.lots.flatMap(l=>geoVerts(l.geo)); if(pv.length>500){ const k=Math.ceil(pv.length/500); pv=pv.filter((_,i)=>i%k===0); }
+  const outer=p.lots.flatMap(l=>(l.geo.type==='Polygon'?[l.geo.coordinates]:l.geo.coordinates).map(pl=>pl[0]));
+  const RANK={motorway:0,trunk:0,primary:150,secondary:300,tertiary:500,unclassified:900,residential:1200};
+  const best={};
+  (j.elements||[]).forEach(x=>{ const t=x.tags||{}; if(!t.name || !x.geometry) return; let dm=Infinity;
+    x.geometry.forEach(g=>{ if(!g) return; const pt=[g.lon,g.lat]; if(outer.some(r=>pip(pt,r))){ dm=0; return; } pv.forEach(v=>{ const m=nearM(pt,v); if(m<dm) dm=m; }); });
+    if(dm>2500) return; const score=dm+(RANK[t.highway]??1500);
+    if(!best[t.name] || score<best[t.name].score) best[t.name]={name:t.name, score, dm, hw:t.highway, surface:t.surface||''}; });
+  const r=Object.values(best).sort((a,b)=>a.score-b.score)[0]; if(!r) return null;
+  const sf=r.surface.toLowerCase();
+  r.seal = /asphalt|paved|sealed|concrete|chipseal|bitumen/.test(sf)? 'bitumen sealed' : /unpaved|gravel|dirt|compacted|ground|earth|sand/.test(sf)? 'gravel' : /motorway|trunk|primary/.test(r.hw)? 'bitumen sealed' : '';
+  return r;
+}
+async function reliefOf(p){
+  const b=geoBounds(p.lots.map(l=>l.geo)); const outer=p.lots.flatMap(l=>(l.geo.type==='Polygon'?[l.geo.coordinates]:l.geo.coordinates).map(pl=>pl[0]));
+  let pts=[]; const N=14;
+  for(let i=0;i<N;i++) for(let k=0;k<N;k++){ const lon=b.getWest()+(i+.5)/N*(b.getEast()-b.getWest()), lat=b.getSouth()+(k+.5)/N*(b.getNorth()-b.getSouth()); if(outer.some(r=>pip([lon,lat],r))) pts.push([lat,lon]); }
+  if(pts.length>100){ const k=Math.ceil(pts.length/100); pts=pts.filter((_,i)=>i%k===0); }
+  if(pts.length<4) return null;
+  const j=await getJSON0(`https://api.open-meteo.com/v1/elevation?latitude=${pts.map(x=>x[0].toFixed(5)).join(',')}&longitude=${pts.map(x=>x[1].toFixed(5)).join(',')}`);
+  const ev=(j.elevation||[]).filter(v=>v!=null && !isNaN(v)).sort((a,b)=>a-b); if(ev.length<4) return null;
+  const lo=ev[Math.floor(ev.length*0.05)], hi=ev[Math.ceil(ev.length*0.95)-1], rl=hi-lo;
+  return {lo:Math.round(lo), hi:Math.round(hi), relief:Math.round(rl), text: rl<10?'generally level':rl<40?'gently undulating':rl<100?'undulating':rl<250?'undulating to hilly':'hilly to steep'};
+}
+async function revGeo(ll){ try{ const j=await getJSON0(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&langCode=en&location=${ll.lng},${ll.lat}`); return j.address||null; }catch(e){ return null; } }
+async function boundaryImage(p, W=640, H=480){
+  const geos=p.lots.map(l=>l.geo); const b=geoBounds(geos);
+  const px=(lat,lon,z)=>{ const s=256*2**z; const sl=Math.sin(rad(lat)); return [(lon+180)/360*s, (0.5-Math.log((1+sl)/(1-sl))/(4*Math.PI))*s]; };
+  let z=17; for(;z>3;z--){ const a=px(b.getNorth(),b.getWest(),z), c=px(b.getSouth(),b.getEast(),z); if(c[0]-a[0]<=W*0.78 && c[1]-a[1]<=H*0.78) break; }
+  const ctr=b.getCenter(); const [cx,cy]=px(ctr.lat,ctr.lng,z); const x0=cx-W/2, y0=cy-H/2, n=2**z;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const ctx=cv.getContext('2d'); ctx.fillStyle='#3a3a3a'; ctx.fillRect(0,0,W,H);
+  const jobs=[];
+  for(let tx=Math.floor(x0/256); tx<=Math.floor((x0+W)/256); tx++) for(let ty=Math.floor(y0/256); ty<=Math.floor((y0+H)/256); ty++){
+    if(ty<0||ty>=n) continue; const url=ESRI_IMG.replace('{z}',z).replace('{y}',ty).replace('{x}',((tx%n)+n)%n);
+    jobs.push(new Promise(res=>{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ ctx.drawImage(im, Math.round(tx*256-x0), Math.round(ty*256-y0)); res(); }; im.onerror=res; im.src=url; }));
+  }
+  await Promise.race([Promise.all(jobs), new Promise(r=>setTimeout(r,20000))]);
+  ctx.lineWidth=2.5; ctx.strokeStyle='#FF0000'; ctx.fillStyle='rgba(255,0,0,.38)'; ctx.lineJoin='round';
+  geos.forEach(g=> (g.type==='Polygon'?[g.coordinates]:g.coordinates).forEach(poly=>{ ctx.beginPath(); poly.forEach(r=>r.forEach(([lon,lat],i)=>{ const [x,y]=px(lat,lon,z); i? ctx.lineTo(x-x0,y-y0) : ctx.moveTo(x-x0,y-y0); })); ctx.fill('evenodd'); ctx.stroke(); }));
+  return cv.toDataURL('image/jpeg', 0.86);
+}
+async function wuLandTypes(p){
+  if(!(p.cc && p.cc.lt && p.cc.sig===lotSig(p) && p.cc.v===2)){
+    const lt=await computeLandTypes(p, ()=>{}); const old=p.cc||{};
+    p.cc={v:2, lt, sig:lotSig(p), unit:old.unit||'AE', rates:old.rates||{}, est: old.est&&old.est.rain? old.est : {cond:(old.est&&old.est.cond)||'A'}, text:null}; save();
+  }
+  return ccRows(p);
+}
+/* drafting */
+const lc1 = s=> s? s.charAt(0).toLowerCase()+s.slice(1) : s;
+const andList = a=> a.length<2? (a[0]||'') : a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function ltPhrase(rows, st){
+  const main=rows.filter(r=>!r.other); if(!main.length) return '';
+  const tot=rows.reduce((s,r)=>s+r.ha,0)||1;
+  const nm = r=> st==='NSW'? r.name.replace(/^Class (\d) - (.*)$/,(m,a,b)=>`class ${a} (${b.toLowerCase()})`) : r.name.toLowerCase();
+  const head = st==='NSW'? 'land and soil capability' : 'land types comprising';
+  if(main[0].ha/tot>=0.9) return st==='NSW'? `${head} entirely ${nm(main[0])}` : `${head} entirely of ${nm(main[0])}`;
+  const rest=main.slice(1,4).map(nm);
+  return `${head} predominantly ${nm(main[0])}` + (rest.length? ` and lesser areas of ${andList(rest)}` : '');
+}
+function wuHeadAuto(w){ const a=w.auto||{}; return [w.name?`"${w.name}"`:'', w.addr||'', a.st||''].filter(Boolean).join(', '); }
+function draftParas(w){
+  const a=w.auto||{}, F=w.facts||{}; const nq = w.name? `"${w.name}"` : 'The property';
+  const t=(a.towns||[]).map(x=>`${radialKm(x.km)} radial kilometres ${x.dir} of ${x.name}`);
+  let loc = t.length? `${nq} is located ${t.length>2? t.slice(0,-1).join(', ')+' and '+t[t.length-1] : andList(t)}.` : `${nq} is located [distance] radial kilometres [direction] of [town].`;
+  loc += a.road? ` The property is accessible via the ${a.road.seal? a.road.seal+' ' : '[bitumen sealed / gravel] '}${a.road.name}.` : ' The property is accessible via the [bitumen sealed / gravel] [road name].';
+  const lt = ltPhrase(a.lt||[], a.st);
+  const topo = `Topography is ${a.relief? a.relief.text : '[level / gently undulating / undulating]'} throughout${lt? ', with '+lt : ''}.`;
+  const fence = `Fenced to all boundaries${F.exclusion? ' with exclusion fencing to [the boundaries]' : ''} and internally subdivided into ${F.paddocks? F.paddocks+' main paddocks' : 'multiple main paddocks'}, with supporting holding paddocks and laneway system. Internal fence construction comprises various agricultural standards in sound stockproof condition.`;
+  const wp=[]; if(F.dams) wp.push(`${F.dams} earth dam${F.dams>1?'s':''}`); if(F.bores) wp.push(`${F.bores} bore${F.bores>1?'s':''}`);
+  let water = wp.length? `The property is watered by ${andList(wp)} scattered throughout the holding` : 'The property is watered by [number] earth dams scattered throughout the holding';
+  water += F.creeks && F.creeks.length? `, with frontage to ${andList(F.creeks)}.` : '.';
+  const struct = F.structs && F.structs.length? `Structures include ${andList(F.structs)}.` : 'Structures include [dwellings, sheds, yards].';
+  const dev = `${nq} has been ${F.cleared? 'largely cleared and developed' : '[largely cleared and] developed'} to support a ${F.ent||'[grazing / cropping]'} enterprise.`;
+  const zone = `Zoning is "${F.zone||'Rural'}" pursuant to the ${a.council||'[council]'}.`;
+  return [loc, topo, fence, water, struct, dev, zone];
+}
+const fmtMY = d=>{ if(!d) return ''; const x=new Date(d+'T00:00:00'); return isNaN(x)? d : x.toLocaleDateString('en-AU',{month:'short'})+'-'+String(x.getFullYear()).slice(2); };
+function wuNums(w){
+  const ha=+w.areaHa||0, price=+w.price||0; const land=(w.app||[]).reduce((s,r)=>s+(+r.ha||0)*(+r.rate||0),0);
+  return {ha, price, rate: price&&ha? price/ha : 0, land, landRate: ha? land/ha : 0};
+}
+/* the form */
+const WU_FIELDS = {wuNo:'no', wuName:'name', wuAddr:'addr', wuPrice:'priceTxt', wuDate:'date', wuVendor:'vendor', wuBuyer:'buyer', wuLink:'link', wuText:'text', wuLots:'lots'};
+function wuNew(){ const w={id:uid(), created:Date.now(), no:String(wus.length+1), name:'', addr:'', priceTxt:'', price:null, date:'', vendor:'', buyer:'', link:'', text:'', lots:'', paras:null, comment:'', app:[], head:null}; wus.push(w); wuCur=w.id; wuSave(); return w; }
+function wuFillForm(){ const w=wuGet(); for(const [id,f] of Object.entries(WU_FIELDS)){ const i=$('#'+id); if(i) i.value = w? (w[f]||'') : ''; } }
+function syncSaleProp(w){ const p=props.find(x=>x.id===w.propId); if(!p) return; p.sale=Object.assign(p.sale||{}, {price:w.price||null, date:w.date||''}); if(w.name) p.name=w.name; save(); drawProp(p); renderList(); }
+function wuOnInput(e){
+  const f=WU_FIELDS[e.target.id]; if(!f) return; let w=wuGet(); if(!w) w=wuNew();
+  w[f]=e.target.value; if(f==='priceTxt') w.price=parsePrice(w.priceTxt);
+  wuSave(); renderWUPick();
+  if(['no','name','addr','priceTxt','date','vendor','buyer'].includes(f)){ if(f==='name'||f==='priceTxt'||f==='date') syncSaleProp(w); if(w.paras && $('#wuview').style.display!=='none') drawWUDoc(); }
+}
+function renderWUPick(){
+  const s=$('#wupick'); if(!s) return;
+  s.replaceChildren(el('option',{value:''},'+ New write-up'), ...wus.slice().reverse().map(w=>el('option',{value:w.id, selected:w.id===wuCur}, `Sale ${w.no||'?'}: ${w.name||w.addr||'(no name yet)'}`)));
+  if(!wuGet()) s.value='';
+}
+function renderWU(){ renderWUPick(); wuFillForm(); const w=wuGet(); $('#wushow').style.display = w&&w.paras? '' : 'none'; $('#wudel').style.display = w? '' : 'none'; }
+function wuStatus(msg, err){ $('#wustatus').replaceChildren(msg? el('div',{className:'hint',style:err?'color:var(--danger)':''}, err?null:el('span',{className:'spin'}), ' '+msg) : ''); }
+async function wuCreate(){
+  let w=wuGet(); if(!w) w=wuNew();
+  for(const [id,f] of Object.entries(WU_FIELDS)) w[f]=$('#'+id).value; w.price=parsePrice(w.priceTxt);
+  if(!w.lots.trim()){ toast('Enter the lots and plans for the sale', true); return; }
+  const btn=$('#wugo'); btn.disabled=true; const warn=[];
+  try{
+    if(w.link && !w.text.trim()){ wuStatus('Reading the listing…'); const t=await fetchListing(w.link);
+      if(t){ w.text=t.slice(0,30000); $('#wuText').value=w.text; } else warn.push('The listing site would not let the app read the link. For fencing, water and structures, open the listing, press Ctrl+A then Ctrl+C, paste it into Listing text and press Create again.'); }
+    const F=listingFacts(w.text); w.facts=F;
+    if(!w.name && F.name) w.name=F.name;
+    if(!w.price && F.price){ w.price=F.price; w.priceTxt=money(F.price); }
+    wuStatus('Mapping the lots…');
+    let p=props.find(x=>x.id===w.propId);
+    if(!p){ const cat=catById('sale')||CATEGORIES[0]; p={id:uid(), name:w.name||w.addr||('Sale '+w.no), cat:cat.id, color:cat.hex, fill:0.25, lots:[], area:0, created:Date.now(), sale:{}}; props.push(p); w.propId=p.id; }
+    if(w.lotsDone!==w.lots || !p.lots.length){ p.lots=[]; p.notFound=[]; await addLotsTo(p, splitTitles(w.lots), 'auto'); }
+    if(!p.lots.length){ props=props.filter(x=>x!==p); if(propLayers[p.id]){ propGroup.removeLayer(propLayers[p.id]); delete propLayers[p.id]; } w.propId=null; save(); renderList(); throw new Error('none of the lots were found. Check the lot/plan numbers.'); }
+    w.lotsDone=w.lots; syncSaleProp(w); zoomTo(p);
+    const c=centroidOf(p.lots), st=p.lots[0].state;
+    wuStatus('Measuring land types, distances to towns, road access and the lie of the land…');
+    const [rows, road, relief, addr, img] = await Promise.all([
+      wuLandTypes(p).catch(e=>{ warn.push('Land types could not be read: '+e.message); return []; }),
+      nearRoad(p).catch(()=>null), reliefOf(p).catch(()=>null), revGeo(c), boundaryImage(p).catch(()=>null)]);
+    const la=(p.lots.find(l=>l.attrs&&l.attrs['Local government'])||{}).attrs;
+    const lgaRaw = st==='QLD' && la ? la['Local government'] : (addr&&addr.Subregion)||'';
+    const council = lgaRaw? (/council/i.test(lgaRaw)? titleCase(lgaRaw) : titleCase(lgaRaw)+' Council') : '';
+    const locality = titleCase(((p.lots.find(l=>l.attrs&&l.attrs.Locality)||{}).attrs||{}).Locality || (addr&&(addr.City||addr.Neighborhood))||'');
+    w.auto={st, towns:townDistances([c.lat,c.lng], st), road, relief, council, locality, lt:rows.map(r=>({name:r.name, ha:r.ha, other:!!r.other})), ltSrc:(p.cc&&p.cc.lt&&p.cc.lt.sources||[]).join('; '), at:Date.now()};
+    w.areaHa = +ccTotal(p).toFixed(2);
+    if(!w.addr){ const sa=slugAddress(w.link);
+      if(sa && sa.words){ const lw=locality.toLowerCase(); let words=sa.words; if(lw && words.toLowerCase().endsWith(lw)) words=words.slice(0, words.length-lw.length).trim(); w.addr=[words, locality||''].filter(Boolean).join(', '); }
+      else if(addr && addr.Address && /\d/.test(addr.Address)) w.addr=[titleCase(addr.Address), locality].filter(Boolean).join(', ');
+      else w.addr=locality; }
+    w.head=null; w.paras=draftParas(w);
+    w.app = rows.length? rows.map(r=>({d:r.name, ha:r.ha, rate:''})) : [{d:'', ha:Math.round(w.areaHa), rate:''}];
+    if(img){ wuImg[w.id]=img; try{ await idbPut('wu-'+w.id, img); }catch(e){} }
+    wuSave(); syncSaleProp(w); renderWU(); wuStatus('');
+    if(warn.length) $('#wustatus').replaceChildren(...warn.map(t=>el('div',{className:'hint',style:'color:var(--orange)'}, '⚠️ '+t)));
+    openWUDoc();
+  }catch(err){ wuStatus('Could not create the write-up: '+err.message, true); }
+  finally{ btn.disabled=false; }
+}
+/* the write-up document (shown over the map) */
+function autoGrow(t){ t.style.height='auto'; t.style.height=(t.scrollHeight+2)+'px'; }
+function openWUDoc(){ const w=wuGet(); if(!w||!w.paras) return; $('#wuview').style.display='flex'; drawWUDoc(); }
+function closeWUDoc(){ $('#wuview').style.display='none'; }
+async function wuImage(w){ if(wuImg[w.id]) return wuImg[w.id]; try{ const v=await idbGet('wu-'+w.id); if(v) wuImg[w.id]=v; }catch(e){} return wuImg[w.id]||null; }
+function drawWUDoc(){
+  const w=wuGet(), box=$('#wudoc'); if(!w||!w.paras){ box.replaceChildren(); return; }
+  const n=wuNums(w); const calc={};
+  const ed=(f, val, ph)=> el('div',{className:'ed',contentEditable:'true',spellcheck:true,'data-ph':ph||'',oninput:e=>{ w[f]=e.target.innerText.trim(); wuSave(); }}, val||'');
+  const head = el('div',{className:'ed',contentEditable:'true',oninput:e=>{ w.head=e.target.innerText.trim(); wuSave(); }}, w.head!=null? w.head : wuHeadAuto(w));
+  const img = el('img',{alt:'Boundary map'}); img.onload=()=>growAll(); wuImage(w).then(u=>{ if(u) img.src=u; else img.replaceWith(el('div',{className:'noimg'},'Map image not available. Use 📷 Snapshot instead.')); });
+  const paras = w.paras.map((t,i)=>{ const ta=el('textarea',{value:t,rows:1,oninput:e=>{ w.paras[i]=e.target.value; wuSave(); autoGrow(e.target); }}); setTimeout(()=>autoGrow(ta),0); return ta; });
+  const comment = el('textarea',{value:w.comment||'',rows:2,placeholder:'Who bought it, why, and how the sale came about (e.g. purchased off market by a neighbouring landholder).',oninput:e=>{ w.comment=e.target.value; wuSave(); autoGrow(e.target); }}); setTimeout(()=>autoGrow(comment),0);
+  calc.land=el('td',{className:'n'}); calc.tot=el('td',{className:'n tot'}); calc.tha=el('td',{className:'n tot'});
+  const vals=[];
+  const recalc=()=>{ const m=wuNums(w); calc.land.textContent=money(m.landRate)||'$0'; (w.app||[]).forEach((r,i)=>{ if(vals[i]) vals[i].textContent=money((+r.ha||0)*(+r.rate||0))||'$0'; });
+    calc.tot.textContent=money(m.land)||'$0'; calc.tha.textContent=fmt((w.app||[]).reduce((s,r)=>s+(+r.ha||0),0)); };
+  const appRows=(w.app||[]).map((r,i)=>{ const v=el('td',{className:'n'}); vals.push(v);
+    return el('tr',null,
+      el('td',{colSpan:3}, el('div',{style:'display:flex;gap:6px;align-items:center'}, el('span',{className:'idx'}, `${i+1} **`), el('input',{type:'text',className:'desc',value:r.d||'',placeholder:'Land description',oninput:e=>{ r.d=e.target.value; wuSave(); }}))),
+      el('td',{className:'n'}, el('input',{type:'number',step:'any',value:r.ha,oninput:e=>{ r.ha=e.target.value; wuSave(); recalc(); }}), ' @'),
+      el('td',{className:'n'}, '$', el('input',{type:'number',step:'any',value:r.rate,placeholder:'rate',oninput:e=>{ r.rate=e.target.value; wuSave(); recalc(); }})),
+      v,
+      el('td',{className:'x'}, el('button',{title:'Remove row',onclick:()=>{ w.app.splice(i,1); wuSave(); drawWUDoc(); }},'×'))); });
+  const t = el('table',{className:'wut'},
+    el('tr',{className:'bar'}, el('td',{colSpan:6}, `SALE ${w.no||''}`)),
+    el('tr',{className:'bar'}, el('td',{colSpan:6}, head)),
+    el('tr',{className:'sub'}, el('th',{style:'width:34%'},'Sale Details'), el('th',{className:'n'},'Sale Price'), el('th',{className:'n'},'Sale Date'), el('th',{className:'n'},'Land Area (ha)'), el('th',{className:'n'},'Sale Rate (Ex Incl.) $/ha'), el('th',{className:'n'},'Land Rate ($/ha)')),
+    el('tr',{className:'vals'}, el('td',null, [w.vendor||'[Vendor]', w.buyer||'[Purchaser]'].join(' to ')), el('td',{className:'n'}, money(n.price)||'[price]'), el('td',{className:'n'}, fmtMY(w.date)||'[date]'),
+      el('td',{className:'n'}, el('input',{type:'number',step:'any',className:'area',value:w.areaHa,title:'Land area (ha). Change it if the title area differs.',oninput:e=>{ w.areaHa=e.target.value; wuSave(); const m=wuNums(w); calc.rate.textContent=money(m.rate); recalc(); }})),
+      (calc.rate=el('td',{className:'n'}, money(n.rate))), calc.land),
+    el('tr',null, el('td',{colSpan:4,className:'body'}, paras), el('td',{colSpan:2,className:'pic'}, img)),
+    el('tr',{className:'sub'}, el('th',{colSpan:6},'Comment')),
+    el('tr',null, el('td',{colSpan:6,className:'body'}, comment)),
+    el('tr',{className:'sub'}, el('th',{colSpan:6},'Apportionment')),
+    el('tr',{className:'lh'}, el('td',{colSpan:3},'Land'), el('td',{className:'n'},'Area (ha)'), el('td',{className:'n'},'Rate ($/ha)'), el('td'), el('td')),
+    appRows,
+    el('tr',null, el('td',{colSpan:3}, el('button',{className:'addrow',onclick:()=>{ w.app.push({d:'',ha:'',rate:''}); wuSave(); drawWUDoc(); }},'+ Add row')), calc.tha, el('td'), calc.tot, el('td')));
+  recalc();
+  const a=w.auto||{}, F=w.facts||{};
+  const src = el('div',{className:'wusrc'},
+    el('b',null,'Worked out from the map'), el('ul',null,
+      el('li',null, 'Distances (radial, approximate): ', (a.towns||[]).map(x=>`${x.name} ${fmt(x.km,0)} km ${x.dir}`).join(' · ')),
+      el('li',null, 'Road access (OpenStreetMap): ', a.road? `${a.road.name} (${a.road.hw}${a.road.surface?', surface '+a.road.surface:''}), ${fmt(a.road.dm,0)} m from the boundary` : 'not found'),
+      el('li',null, 'Lie of the land (Open-Meteo elevation): ', a.relief? `${a.relief.lo} to ${a.relief.hi} m above sea level, a ${a.relief.relief} m range` : 'not found'),
+      el('li',null, 'Land types: ', a.ltSrc||'not found', (a.lt||[]).length? ' — '+(a.lt||[]).map(r=>`${r.name} ${fmt(r.ha,0)} ha`).join(', ') : ''),
+      el('li',null, 'Council: ', a.council||'not found', a.locality? ' · Locality: '+a.locality : ''),
+      el('li',null, 'Lots: ', w.lotsDone||w.lots||''),
+      w.link? el('li',null, 'Listing: ', el('a',{href:w.link,target:'_blank',rel:'noopener'}, w.link)) : null),
+    ...[['fence','Fencing'],['water','Water'],['struct','Structures'],['dev','Development']].filter(([k])=>F.notes&&F.notes[k]&&F.notes[k].length).map(([k,l])=>
+      el('details',null, el('summary',null, `From the listing: ${l} (${F.notes[k].length})`), el('ul',null, F.notes[k].map(s=>el('li',null,s))))));
+  box.replaceChildren(t, src);
+  growAll(); setTimeout(growAll, 300); if(wuRO){ wuRO.disconnect(); box.querySelectorAll('textarea').forEach(x=>wuRO.observe(x)); }
+}
+function growAll(){ document.querySelectorAll('#wudoc textarea').forEach(autoGrow); }
+const wuRO = window.ResizeObserver? new ResizeObserver(en=>en.forEach(x=>{ const t=x.target, w=Math.round(x.contentRect.width); if(t._w!==w){ t._w=w; autoGrow(t); } })) : null;
+function wuHTML(w, withImg){
+  const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const F='font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#000';
+  const BAR=`background:#00213F;color:#ffffff;font-weight:bold;padding:2px 6px;font-size:11pt;${'font-family:Arial,Helvetica,sans-serif'}`;
+  const SUB=`background:#B4D7EB;color:#000000;font-weight:bold;padding:2px 6px;vertical-align:bottom;${'font-family:Arial,Helvetica,sans-serif;font-size:10pt'}`;
+  const R='text-align:right'; const td=(v,st,cs)=>`<td${cs?` colspan="${cs}"`:''} style="${F};padding:1px 6px;${st||''}">${v}</td>`;
+  const n=wuNums(w); const head=w.head!=null? w.head : wuHeadAuto(w);
+  let h=`<table style="border-collapse:collapse;width:680px;${F}">`;
+  h+=`<tr><td colspan="6" style="${BAR}">SALE ${esc(w.no)}</td></tr><tr><td colspan="6" style="${BAR}">${esc(head)}</td></tr>`;
+  h+=`<tr><td style="${SUB}">Sale Details</td><td style="${SUB};${R}">Sale Price</td><td style="${SUB};${R}">Sale Date</td><td style="${SUB};${R}">Land Area (ha)</td><td style="${SUB};${R}">Sale Rate (Ex Incl.) $/ha</td><td style="${SUB};${R}">Land Rate ($/ha)</td></tr>`;
+  h+=`<tr>${td(esc([w.vendor||'[Vendor]', w.buyer||'[Purchaser]'].join(' to ')),'font-weight:bold')}${td(money(n.price),'font-weight:bold;'+R)}${td(esc(fmtMY(w.date)),'font-weight:bold;'+R)}${td(fmt(n.ha),'font-weight:bold;'+R)}${td(money(n.rate),'font-weight:bold;'+R)}${td(money(n.landRate)||'$0','font-weight:bold;'+R)}</tr>`;
+  const body=(w.paras||[]).filter(t=>t.trim()).map(t=>`<p style="${F};margin:0 0 8pt">${esc(t)}</p>`).join('');
+  h+= withImg? `<tr>${td(body,'vertical-align:top',4)}${td(`<img src="${withImg}" width="220" height="165" style="width:220px;height:165px">`,'vertical-align:top;'+R,2)}</tr>` : `<tr>${td(body,'vertical-align:top',6)}</tr>`;
+  h+=`<tr><td colspan="6" style="${SUB}">Comment</td></tr><tr>${td(esc(w.comment||''),'',6)}</tr>`;
+  h+=`<tr><td colspan="6" style="${SUB}">Apportionment</td></tr><tr>${td('<b>Land</b>','',3)}${td('<b>Area (ha)</b>',R)}${td('<b>Rate ($/ha)</b>',R)}${td('')}</tr>`;
+  let ta=0; (w.app||[]).forEach((r,i)=>{ const v=(+r.ha||0)*(+r.rate||0); ta+=(+r.ha||0); h+=`<tr>${td(`${i+1} ** ${esc(r.d||'')}`,'',3)}${td(fmt(+r.ha||0)+' @',R)}${td(money(+r.rate||0)||'$0',R)}${td(money(v)||'$0',R)}</tr>`; });
+  h+=`<tr>${td('','',3)}${td(fmt(ta),'font-weight:bold;border-top:1px solid #000;'+R)}${td('')}${td(money(n.land)||'$0','font-weight:bold;border-top:1px solid #000;'+R)}</tr></table>`;
+  return h;
+}
+async function copyHTML(html, okMsg){
+  const text=html.replace(/<\/(tr|p)>/g,'\n').replace(/<\/t[dh]>/g,'\t').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&quot;/g,'"');
+  try{ await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]); toast(okMsg); return; }catch(e){}
+  const d=el('div',{style:'position:fixed;left:-9999px;top:0;background:#fff'}); d.innerHTML=html; document.body.append(d);
+  const r=document.createRange(); r.selectNodeContents(d); const s=getSelection(); s.removeAllRanges(); s.addRange(r);
+  try{ document.execCommand('copy'); toast(okMsg); }catch(e){ toast('Copy failed in this browser', true); } s.removeAllRanges(); d.remove();
+}
+async function wuCopyImage(){ const w=wuGet(); const u=w&&await wuImage(w); if(!u){ toast('No map image for this write-up', true); return; }
+  try{ const png=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; c.getContext('2d').drawImage(im,0,0); c.toBlob(b=>b?res(b):rej(new Error('empty')),'image/png'); }; im.onerror=rej; im.src=u; });
+    await navigator.clipboard.write([new ClipboardItem({'image/png':png})]); toast('Map image copied. Paste it next to the write-up'); }
+  catch(e){ toast('This browser would not copy the image. Use Save map image instead.', true); } }
+async function wuSaveImage(){ const w=wuGet(); const u=w&&await wuImage(w); if(!u){ toast('No map image for this write-up', true); return; }
+  const a=el('a',{href:u,download:`${safeName('sale-'+(w.no||'')+'-'+(w.name||w.addr||'map'))}.jpg`}); document.body.append(a); a.click(); setTimeout(()=>a.remove(),500); }
+async function wuPrint(){ const w=wuGet(); if(!w) return; const img=await wuImage(w);
+  const win=window.open('','_blank'); if(!win){ toast('Allow pop-ups to print the write-up', true); return; }
+  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Sale ${String(w.no||'').replace(/</g,'')}</title><style>@page{size:A4;margin:15mm}body{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${wuHTML(w, img)}</body></html>`);
+  win.document.close(); setTimeout(()=>{ try{ win.focus(); win.print(); }catch(e){} }, 600); }
+document.querySelectorAll('#pane-wu input, #pane-wu textarea').forEach(i=> i.addEventListener('input', wuOnInput));
+$('#wupick').onchange=e=>{ wuCur=e.target.value||null; store(WKEY+'-cur', wuCur); renderWU(); $('#wustatus').replaceChildren(); const w=wuGet(); if(w&&w.paras){ const p=props.find(x=>x.id===w.propId); if(p) zoomTo(p); openWUDoc(); } else closeWUDoc(); };
+$('#wugo').onclick=wuCreate;
+$('#wushow').onclick=openWUDoc;
+$('#wudel').onclick=async()=>{ const w=wuGet(); if(!w || !confirmSafe(`Delete the write-up for Sale ${w.no}${w.name?' ('+w.name+')':''}? The sale stays on the map.`)) return; wus=wus.filter(x=>x!==w); wuCur=null; wuSave(); try{ await idbDel('wu-'+w.id); }catch(e){} closeWUDoc(); renderWU(); };
+$('#wuclose').onclick=closeWUDoc;
+$('#wucopy').onclick=()=>{ const w=wuGet(); if(w) copyHTML(wuHTML(w), 'Write-up copied. Paste it into Word or Excel'); };
+$('#wucopyimg').onclick=wuCopyImage; $('#wusaveimg').onclick=wuSaveImage; $('#wuprint').onclick=wuPrint;
+$('#wuredraft').onclick=()=>{ const w=wuGet(); if(!w || !confirmSafe('Re-draft the paragraphs? Changes you typed in them will be replaced.')) return; w.facts=listingFacts(w.text); w.paras=draftParas(w); w.head=null; wuSave(); drawWUDoc(); };
+
 /* ---------- init ---------- */
-setTimeout(()=>{ drawDBMarkers(); if(dbCfg().url) dbLoad(); }, 300);
 $('#shownames').checked = showNames;
 $('#shownames').onchange = e=>{ showNames=e.target.checked; store(KEY+'-names', showNames); props.forEach(drawProp); };
 renderPickers(); renderLayersTab(); renderLegend(); renderSalesTab();
