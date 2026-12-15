@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="202612150200">
+<meta name="app-version" content="202612150230">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>Easy Mapping</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -470,7 +470,7 @@ body.snapping #ovsum{display:none!important}
   <div id="newver">A newer version of Easy Mapping is ready. Tap to update.</div>
   <div id="lblhint">Zoom in closer to see lot &amp; plan numbers</div>
   <div id="wuview"><div class="wubar"><b>Sale write-up</b><span style="flex:1"></span>
-    <button class="btn small" id="wucopy">Copy for Word / Excel</button><button class="btn sec small" id="wucopyimg">Copy map image</button><button class="btn sec small" id="wusaveimg">Save map image</button><button class="btn sec small" id="wuprint">Print / PDF</button><button class="btn sec small" id="wuredraft">Re-draft text</button><button class="btn sec small" id="wuclose">✕ Back to map</button></div>
+    <button class="btn small" id="wucopy">Copy for Word / Excel</button><button class="btn sec small" id="wucopyimg">Copy map image</button><button class="btn sec small" id="wusaveimg">Save map image</button><button class="btn sec small" id="wultimg">Save land type map</button><button class="btn sec small" id="wuprint">Print / PDF</button><button class="btn sec small" id="wuredraft">Re-draft text</button><button class="btn sec small" id="wuclose">✕ Back to map</button></div>
     <div class="wuscroll"><div id="wudoc"></div></div></div>
   <div id="map"></div>
 </div>
@@ -1591,7 +1591,7 @@ async function queryAllFeatures(url, bounds, fields){
   }
   return feats;
 }
-async function computeLandTypes(p, status){
+async function computeLandTypes(p, status, keepGeom){
   await loadClip(); const PC=window.polygonClipping;
   const rows=new Map(); let measured=0; const sources=[];
   const states=[...new Set(p.lots.map(l=>l.state))];
@@ -1611,7 +1611,7 @@ async function computeLandTypes(p, status){
       if(!inter.length) continue;
       const a = multiArea(inter); if(a<1) continue; measured+=a;
       const c = multiCentre(inter);
-      src.split(f.attributes||{}).forEach(([name,frac,code])=>{ const r=rows.get(name)||{name,code:code||'',m2:0,cx:0,cy:0}; const w=a*frac; if(c){ r.cx=(r.cx*r.m2+c[0]*w)/(r.m2+w); r.cy=(r.cy*r.m2+c[1]*w)/(r.m2+w); } r.m2+=w; rows.set(name,r); });
+      src.split(f.attributes||{}).forEach(([name,frac,code])=>{ const r=rows.get(name)||{name,code:code||'',m2:0,cx:0,cy:0}; const w=a*frac; if(keepGeom) (r.geoms=r.geoms||[]).push(inter); if(c){ r.cx=(r.cx*r.m2+c[0]*w)/(r.m2+w); r.cy=(r.cy*r.m2+c[1]*w)/(r.m2+w); } r.m2+=w; rows.set(name,r); });
     }
   }
   return {at:Date.now(), sources, rows:[...rows.values()].sort((a,b)=>b.m2-a.m2), measured, bounds: pb? [pb.getWest(),pb.getSouth(),pb.getEast(),pb.getNorth()] : null};
@@ -2343,10 +2343,10 @@ function htmlText(html){
   return [...meta, ...ld, (d.body? d.body.textContent : '')].join('\n').replace(/[ \t ]+/g,' ').replace(/\n\s*(?=\n)/g,'').replace(/\n{2,}/g,'\n').trim();
 }
 async function fetchListing(link){
-  const via=[u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u), u=>'https://corsproxy.io/?url='+encodeURIComponent(u)];
+  const via=[u=>'https://r.jina.ai/'+u, u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u), u=>'https://corsproxy.io/?url='+encodeURIComponent(u)];
   for(const v of via){
     const ac=new AbortController(); const t=setTimeout(()=>ac.abort(),15000);
-    try{ const r=await fetch(v(link),{signal:ac.signal}); if(!r.ok) continue; const txt=htmlText(await r.text());
+    try{ const r=await fetch(v(link),{signal:ac.signal}); if(!r.ok) continue; const raw=await r.text(); const txt=/^\s*</.test(raw)? htmlText(raw) : raw.replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[#*_>|]+/g,' ').replace(/[ \t]+/g,' ');
       if(txt.length>600 && !/captcha|access denied|are you a robot|verify you are human|enable javascript to/i.test(txt.slice(0,3000))) return txt; }
     catch(e){} finally{ clearTimeout(t); }
   }
@@ -2362,7 +2362,7 @@ function countOf(T, word){
 const STRUCTS = [
   [/homesteads?/, 'homestead'], [/(?:dwellings?|residences?)\b/, 'dwelling'], [/cottages?/, 'cottage'],
   [/(?:workers|managers|staff|shearers)[’']?\s*(?:quarters|accommodation)/, "workers' quarters", 'q'],
-  [/machinery sheds?/, 'machinery shed'], [/hay sheds?/, 'hay shed'], [/shearing sheds?/, 'shearing shed'], [/workshops?/, 'workshop'],
+  [/machinery sheds?/, 'machinery shed'], [/hay sheds?/, 'hay shed'], [/shearing sheds?/, 'shearing shed'], [/workshops?/, 'workshop'], [/(?:storage|general|implement|steel|farm) sheds?/, 'shed'], [/(?:laneways?|lane ?ways?)/, null, 'skip'],
   [/cattle yards?/, 'cattle yards', 'set'], [/sheep yards?/, 'sheep yards', 'set'], [/silos?\b/, 'grain silos', 'silo'], [/stables?\b/, 'stables', 'q']
 ];
 function listingFacts(raw){
@@ -2375,9 +2375,13 @@ function listingFacts(raw){
   f.dams=countOf(T,'(?:earth\\s+)?dams?\\b'); f.bores=countOf(T,'bores?\\b'); f.paddocks=countOf(T,'paddocks?\\b');
   f.creeks=[...new Set([...T.matchAll(/\b([A-Z][a-z]+(?: [A-Z][a-z]+)?) (Creek|River)\b/g)].map(m=>m[0]))].filter(x=>!/^(The|And|With|To|On|Of) /.test(x)).slice(0,3);
   f.exclusion=/exclusion fenc|cluster fenc|wild dog fenc|dog.proof fenc/i.test(T);
+  const fm=T.match(/\b((?:\d|one|two|three|four|five|six|seven)[\s-]*(?:strand|line|wire)?s?[\s-]*(?:of\s+)?(?:barbed|barb|plain|electric|hinge[ -]joint|ringlock)[\w\s,&/-]{0,40}?\s(?:on|with)\s+(?:a\s+)?(?:mix(?:ture)?\s+of\s+)?(?:steel|timber|wooden|wood|star|concrete|treated pine|pine)[\w\s&/,-]{0,25}?posts?)\b/i)
+    || T.match(/\b((?:hinge[ -]joint|ringlock|barbed wire|plain wire|electric)[\w\s,&/-]{0,30}?\s(?:on|with)\s+(?:steel|timber|wooden|star|concrete|treated pine)[\w\s&/,-]{0,25}?posts?)\b/i);
+  if(fm){ const NW=['zero','one','two','three','four','five','six','seven']; f.fenceType=fm[1].toLowerCase().replace(/^(\d)/,(m,d)=>NW[+d]||d).replace(/[\s-]*(strand|line)s?\b/,'').replace(/\bbarb\b/,'barbed').replace(/\s+/g,' ').trim(); }
+  f.troughs=/troughs?/i.test(T); f.tanks=countOf(T,'(?:poly\\s+|concrete\\s+|steel\\s+)?tanks?\\b'); if(/artesian|\bGAB\b/.test(T) && f.bores) f.artesian=true;
   f.structs=STRUCTS.filter(s=>s[0].test(T.toLowerCase())).map(([re,label,kind])=>{ const n=countOf(T, re.source);
-    if(kind==='q') return label; if(kind==='set') return n>1? `${n} sets of ${label}` : `a set of ${label}`; if(kind==='silo') return n>1? `${n} ${label}` : label;
-    return n>1? `${n} ${label}s` : (/^[aeiou]/.test(label)?'an ':'a ')+label; });
+    if(kind==='skip') return null; if(kind==='q') return label; if(kind==='set') return n>1? `${n} sets of ${label}` : `a set of ${label}`; if(kind==='silo') return n>1? `${n} ${label}` : label;
+    return n>1? `${n} ${label}s` : (/^[aeiou]/.test(label)?'an ':'a ')+label; }).filter(Boolean);
   const crop=/cropping|cultivation|farming country|irrigat|wheat|sorghum|cotton|chickpea|barley/i.test(T), graze=/graz|cattle|breeding|fattening|backgrounding|livestock|sheep|wool/i.test(T);
   const irr=/irrigat/i.test(T), beef=/cattle|beef|breeding|fattening|backgrounding/i.test(T), sheep=/sheep|wool|merino|lamb/i.test(T);
   const g = beef&&!sheep? 'beef grazing' : sheep&&!beef? 'sheep grazing' : 'grazing';
@@ -2422,7 +2426,8 @@ async function reliefOf(p){
   return {lo:Math.round(lo), hi:Math.round(hi), relief:Math.round(rl), text: rl<10?'generally level':rl<40?'gently undulating':rl<100?'undulating':rl<250?'undulating to hilly':'hilly to steep'};
 }
 async function revGeo(ll){ try{ const j=await getJSON0(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&langCode=en&location=${ll.lng},${ll.lat}`); return j.address||null; }catch(e){ return null; } }
-async function boundaryImage(p, W=640, H=480){
+const LT_COLS=['#70AD47','#ED7D31','#FFC000','#009FDF','#A23F97','#B4D7EB','#999999','#00213F'];
+async function boundaryImage(p, W=640, H=480, lt){
   const geos=p.lots.map(l=>l.geo); const b=geoBounds(geos);
   const px=(lat,lon,z)=>{ const s=256*2**z; const sl=Math.sin(rad(lat)); return [(lon+180)/360*s, (0.5-Math.log((1+sl)/(1-sl))/(4*Math.PI))*s]; };
   let z=17; for(;z>3;z--){ const a=px(b.getNorth(),b.getWest(),z), c=px(b.getSouth(),b.getEast(),z); if(c[0]-a[0]<=W*0.78 && c[1]-a[1]<=H*0.78) break; }
@@ -2434,23 +2439,57 @@ async function boundaryImage(p, W=640, H=480){
     jobs.push(new Promise(res=>{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ ctx.drawImage(im, Math.round(tx*256-x0), Math.round(ty*256-y0)); res(); }; im.onerror=res; im.src=url; }));
   }
   await Promise.race([Promise.all(jobs), new Promise(r=>setTimeout(r,20000))]);
-  ctx.lineWidth=2.5; ctx.strokeStyle='#FF0000'; ctx.fillStyle='rgba(255,0,0,.38)'; ctx.lineJoin='round';
-  geos.forEach(g=> (g.type==='Polygon'?[g.coordinates]:g.coordinates).forEach(poly=>{ ctx.beginPath(); poly.forEach(r=>r.forEach(([lon,lat],i)=>{ const [x,y]=px(lat,lon,z); i? ctx.lineTo(x-x0,y-y0) : ctx.moveTo(x-x0,y-y0); })); ctx.fill('evenodd'); ctx.stroke(); }));
+  const path=polys=> polys.forEach(poly=>{ ctx.beginPath(); poly.forEach(r=>r.forEach(([lon,lat],i)=>{ const [x,y]=px(lat,lon,z); i? ctx.lineTo(x-x0,y-y0) : ctx.moveTo(x-x0,y-y0); })); ctx.fill('evenodd'); ctx.stroke(); });
+  ctx.lineJoin='round';
+  if(lt){
+    lt.items.forEach((it,i)=>{ ctx.fillStyle=LT_COLS[i%LT_COLS.length]+'b3'; ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=0.8; it.geoms.forEach(path); });
+    ctx.fillStyle='rgba(0,0,0,0)'; ctx.strokeStyle='#FF0000'; ctx.lineWidth=2.5; geos.forEach(g=>path(g.type==='Polygon'?[g.coordinates]:g.coordinates));
+    // legend
+    const fs=13, lh=19, pad=8; ctx.font=`${fs}px Arial, sans-serif`;
+    const lines=lt.items.map(it=>`${it.name} (${it.pct}%)`); const lw=Math.min(W-20, Math.max(...lines.map(t=>ctx.measureText(t).width))+pad*2+22);
+    const lhgt=lines.length*lh+pad*2+lh; const ly=H-lhgt-10;
+    ctx.fillStyle='rgba(255,255,255,.92)'; ctx.fillRect(10,ly,lw,lhgt);
+    ctx.fillStyle='#00213F'; ctx.font=`bold ${fs}px Arial, sans-serif`; ctx.textBaseline='middle'; ctx.fillText('Land types', 10+pad, ly+pad+lh/2);
+    ctx.font=`${fs}px Arial, sans-serif`;
+    lines.forEach((t,i)=>{ const y=ly+pad+lh*(i+1); ctx.fillStyle=LT_COLS[i%LT_COLS.length]; ctx.fillRect(10+pad, y+3, 14, 13); ctx.fillStyle='#111'; ctx.fillText(t, 10+pad+22, y+lh/2); });
+  } else {
+    ctx.lineWidth=2.5; ctx.strokeStyle='#FF0000'; ctx.fillStyle='rgba(255,0,0,.38)';
+    geos.forEach(g=>path(g.type==='Polygon'?[g.coordinates]:g.coordinates));
+  }
   return cv.toDataURL('image/jpeg', 0.86);
 }
 async function wuLandTypes(p){
-  if(!(p.cc && p.cc.lt && p.cc.sig===lotSig(p) && p.cc.v===2)){
-    const lt=await computeLandTypes(p, ()=>{}); const old=p.cc||{};
-    p.cc={v:2, lt, sig:lotSig(p), unit:old.unit||'AE', rates:old.rates||{}, est: old.est&&old.est.rain? old.est : {cond:(old.est&&old.est.cond)||'A'}, text:null}; save();
-  }
-  return ccRows(p);
+  const lt=await computeLandTypes(p, ()=>{}, true); const geoms={};
+  lt.rows.forEach(r=>{ geoms[r.name]=r.geoms||[]; delete r.geoms; });
+  const old=p.cc||{};
+  p.cc={v:2, lt, sig:lotSig(p), unit:old.unit||'AE', rates:old.rates||{}, est: old.est&&old.est.rain? old.est : {cond:(old.est&&old.est.cond)||'A'}, text: old.sig===lotSig(p)? old.text : null}; save();
+  return {rows:ccRows(p), geoms, bounds:lt.bounds};
+}
+const ASC_GLOSS = {Vertosols:'cracking clays',Sodosols:'sodic duplex soils',Chromosols:'non-sodic duplex soils',Kandosols:'massive red and yellow earths',Dermosols:'structured loams and clays',Ferrosols:'iron-rich clay loams',Rudosols:'shallow, weakly developed soils',Tenosols:'sandy, weakly developed soils',Kurosols:'acidic duplex soils',Calcarosols:'calcareous soils',Hydrosols:'seasonally wet soils',Organosols:'organic soils',Podosols:'sandy podzols',Anthroposols:'disturbed soils'};
+async function soilsNSW(p){
+  await loadClip(); const PC=window.polygonClipping;
+  const lots=p.lots.filter(l=>l.state==='NSW'); if(!lots.length) return [];
+  const parts=lots.map(l=> l.geo.type==='Polygon'? [l.geo.coordinates] : l.geo.coordinates); const prop = parts.length>1 ? PC.union(...parts) : parts[0];
+  const feats=await queryAllFeatures(NSW_ASC+'/2', geoBounds(lots.map(l=>l.geo)), 'ASC_order');
+  const m={}; let tot=0; feats.forEach(f=>{ if(!f.geometry||!f.geometry.rings) return; let a=0; try{ a=multiArea(PC.intersection(prop, esriToMulti(f.geometry.rings))); }catch(e){} if(a<1) return; let o=String((f.attributes||{}).ASC_order||'').trim(); if(!o) return; o=o.charAt(0).toUpperCase()+o.slice(1).toLowerCase(); if(!/s$/.test(o)) o+='s'; m[o]=(m[o]||0)+a; tot+=a; });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).filter(([k,v])=>v/tot>=0.05).map(([k])=> ASC_GLOSS[k]? `${k} (${ASC_GLOSS[k]})` : k);
+}
+function soilsFromNames(rows){
+  const out=[]; rows.filter(r=>!r.other).forEach(r=>{ const m=String(r.name).toLowerCase().match(/\b(?:on|with|of)\s+((?:[a-z-]+,?\s+){0,4}?(?:duplex soils?|cracking clays?|texture[- ]contrast soils?|soils?|clays?|earths?|loams?|sands?|duplex(?:es)?|alluvi(?:um|al plains?)|basalt|granite|sandstone|texture[- ]contrast soils?))\b/);
+    if(m){ const t=m[1].replace(/,/g,''); if(!out.includes(t)) out.push(t); } }); return out.slice(0,4);
 }
 /* drafting */
 const lc1 = s=> s? s.charAt(0).toLowerCase()+s.slice(1) : s;
 const andList = a=> a.length<2? (a[0]||'') : a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-function ltPhrase(rows, st){
+function ltPhrase(rows, st, b){
   const main=rows.filter(r=>!r.other); if(!main.length) return '';
   const tot=rows.reduce((s,r)=>s+r.ha,0)||1;
+  if(b && main.length>1 && main[0].ha/tot<0.9){
+    const nm0 = r=> st==='NSW'? r.name.replace(/^Class (\d) - (.*)$/,(m,a,c)=>`class ${a} (${c.toLowerCase()})`) : r.name.toLowerCase();
+    const where=(r,i)=>{ const c=compass(r.cx, r.cy, b); const ar = i===0? 'portions' : 'areas'; return c==='central'? `through the central ${ar}` : [`across the ${c} portions`,`through the ${c} areas`,`in the ${c} areas`,`along the ${c} areas`][Math.min(i,3)]; };
+    const bits=main.slice(0,5).map((r,i)=>`${nm0(r)} ${where(r,i)}`);
+    return (st==='NSW'? 'land and soil capability of ' : 'land types comprising ') + andList(bits);
+  }
   const nm = r=> st==='NSW'? r.name.replace(/^Class (\d) - (.*)$/,(m,a,b)=>`class ${a} (${b.toLowerCase()})`) : r.name.toLowerCase();
   const head = st==='NSW'? 'land and soil capability' : 'land types comprising';
   if(main[0].ha/tot>=0.9) return st==='NSW'? `${head} entirely ${nm(main[0])}` : `${head} entirely of ${nm(main[0])}`;
@@ -2460,15 +2499,17 @@ function ltPhrase(rows, st){
 function wuHeadAuto(w){ const a=w.auto||{}; return [w.name?`"${w.name}"`:'', w.addr||'', a.st||''].filter(Boolean).join(', '); }
 function draftParas(w){
   const a=w.auto||{}, F=w.facts||{}; const nq = w.name? `"${w.name}"` : 'The property';
-  const t=(a.towns||[]).map(x=>`${radialKm(x.km)} radial kilometres ${x.dir} of ${x.name}`);
-  let loc = t.length? `${nq} is located ${t.length>2? t.slice(0,-1).join(', ')+' and '+t[t.length-1] : andList(t)}.` : `${nq} is located [distance] radial kilometres [direction] of [town].`;
+  const t=(a.towns||[]).map(x=>`${radialKm(x.km)} linear kilometres ${x.dir} of ${x.name}`);
+  let loc = t.length? `${nq} is located ${t.length>2? t.slice(0,-1).join(', ')+' and '+t[t.length-1] : andList(t)}.` : `${nq} is located [distance] linear kilometres [direction] of [town].`;
   loc += a.road? ` The property is accessible via the ${a.road.seal? a.road.seal+' ' : '[bitumen sealed / gravel] '}${a.road.name}.` : ' The property is accessible via the [bitumen sealed / gravel] [road name].';
-  const lt = ltPhrase(a.lt||[], a.st);
-  const topo = `Topography is ${a.relief? a.relief.text : '[level / gently undulating / undulating]'} throughout${lt? ', with '+lt : ''}.`;
-  const fence = `Fenced to all boundaries${F.exclusion? ' with exclusion fencing to [the boundaries]' : ''} and internally subdivided into ${F.paddocks? F.paddocks+' main paddocks' : 'multiple main paddocks'}, with supporting holding paddocks and laneway system. Internal fence construction comprises various agricultural standards in sound stockproof condition.`;
-  const wp=[]; if(F.dams) wp.push(`${F.dams} earth dam${F.dams>1?'s':''}`); if(F.bores) wp.push(`${F.bores} bore${F.bores>1?'s':''}`);
+  const lt = ltPhrase(a.lt||[], a.st, a.ltb);
+  let topo = `Topography is ${a.relief? a.relief.text : '[level / gently undulating / undulating]'} throughout${lt? ', with '+lt : ''}.`;
+  topo += a.soils && a.soils.length? ` Soil types comprise ${andList(a.soils)}.` : ' Soil types comprise [soil types].';
+  const fence = `Fenced to all boundaries${F.exclusion? ' with exclusion fencing to [the boundaries]' : ''} and internally configured into ${F.paddocks? F.paddocks+' main paddocks' : 'multiple main paddocks'}, with supporting holding paddocks and laneway system. Fence construction comprises ${F.fenceType||'[four barbed wire on steel posts]'}, in sound stockproof condition.`;
+  const wp=[]; if(F.dams) wp.push(`${F.dams} earth dam${F.dams>1?'s':''}`); if(F.bores) wp.push(`${F.bores} ${F.artesian?'artesian ':''}bore${F.bores>1?'s':''}`);
   let water = wp.length? `The property is watered by ${andList(wp)} scattered throughout the holding` : 'The property is watered by [number] earth dams scattered throughout the holding';
-  water += F.creeks && F.creeks.length? `, with frontage to ${andList(F.creeks)}.` : '.';
+  water += F.creeks && F.creeks.length? `, with frontage to ${andList(F.creeks)}` : '';
+  water += F.troughs? `. ${F.bores>1? 'The bores are' : F.bores? 'The bore is' : 'Water is'} reticulated to troughs${F.tanks? ' and '+F.tanks+' tank'+(F.tanks>1?'s':'') : ''} throughout the holding.` : '.';
   const struct = F.structs && F.structs.length? `Structures include ${andList(F.structs)}.` : 'Structures include [dwellings, sheds, yards].';
   const dev = `${nq} has been ${F.cleared? 'largely cleared and developed' : '[largely cleared and] developed'} to support a ${F.ent||'[grazing / cropping]'} enterprise.`;
   const zone = `Zoning is "${F.zone||'Rural'}" pursuant to the ${a.council||'[council]'}.`;
@@ -2516,14 +2557,15 @@ async function wuCreate(){
     w.lotsDone=w.lots; syncSaleProp(w); zoomTo(p);
     const c=centroidOf(p.lots), st=p.lots[0].state;
     wuStatus('Measuring land types, distances to towns, road access and the lie of the land…');
-    const [rows, road, relief, addr, img] = await Promise.all([
-      wuLandTypes(p).catch(e=>{ warn.push('Land types could not be read: '+e.message); return []; }),
-      nearRoad(p).catch(()=>null), reliefOf(p).catch(()=>null), revGeo(c), boundaryImage(p).catch(()=>null)]);
+    const [ltr, road, relief, addr, img, nswSoils] = await Promise.all([
+      wuLandTypes(p).catch(e=>{ warn.push('Land types could not be read: '+e.message); return {rows:[], geoms:{}, bounds:null}; }),
+      nearRoad(p).catch(()=>null), reliefOf(p).catch(()=>null), revGeo(c), boundaryImage(p).catch(()=>null), st==='NSW'? soilsNSW(p).catch(()=>[]) : Promise.resolve([])]);
+    const rows=ltr.rows;
     const la=(p.lots.find(l=>l.attrs&&l.attrs['Local government'])||{}).attrs;
     const lgaRaw = st==='QLD' && la ? la['Local government'] : (addr&&addr.Subregion)||'';
     const council = lgaRaw? (/council/i.test(lgaRaw)? titleCase(lgaRaw) : titleCase(lgaRaw)+' Council') : '';
     const locality = titleCase(((p.lots.find(l=>l.attrs&&l.attrs.Locality)||{}).attrs||{}).Locality || (addr&&(addr.City||addr.Neighborhood))||'');
-    w.auto={st, towns:townDistances([c.lat,c.lng], st), road, relief, council, locality, lt:rows.map(r=>({name:r.name, ha:r.ha, other:!!r.other})), ltSrc:(p.cc&&p.cc.lt&&p.cc.lt.sources||[]).join('; '), at:Date.now()};
+    w.auto={st, towns:townDistances([c.lat,c.lng], st), road, relief, council, locality, lt:rows.map(r=>({name:r.name, ha:r.ha, other:!!r.other, cx:r.cx, cy:r.cy})), ltb:ltr.bounds, soils: st==='NSW'? nswSoils : soilsFromNames(rows), ltSrc:(p.cc&&p.cc.lt&&p.cc.lt.sources||[]).join('; '), at:Date.now()};
     w.areaHa = +ccTotal(p).toFixed(2);
     if(!w.addr){ const sa=slugAddress(w.link);
       if(sa && sa.words){ const lw=locality.toLowerCase(); let words=sa.words; if(lw && words.toLowerCase().endsWith(lw)) words=words.slice(0, words.length-lw.length).trim(); w.addr=[words, locality||''].filter(Boolean).join(', '); }
@@ -2532,8 +2574,14 @@ async function wuCreate(){
     w.head=null; w.paras=draftParas(w);
     w.app = rows.length? rows.map(r=>({d:r.name, ha:r.ha, rate:''})) : [{d:'', ha:Math.round(w.areaHa), rate:''}];
     if(img){ wuImg[w.id]=img; try{ await idbPut('wu-'+w.id, img); }catch(e){} }
+    delete wuImg['lt-'+w.id];
+    if(rows.length){ wuStatus('Drawing the land type map…'); const tot=rows.reduce((s2,r)=>s2+r.ha,0)||1; const pc=pctList(rows, tot);
+      const items=rows.filter(r=>!r.other).map(r=>({name:r.name, pct:pc[rows.indexOf(r)], geoms:ltr.geoms[r.name]||[]})).filter(it=>it.geoms.length);
+      const limg = items.length? await boundaryImage(p, 800, 600, {items}).catch(()=>null) : null;
+      if(limg){ wuImg['lt-'+w.id]=limg; try{ await idbPut('wult-'+w.id, limg); }catch(e){} } }
     wuSave(); syncSaleProp(w); renderWU(); wuStatus('');
-    if(warn.length) $('#wustatus').replaceChildren(...warn.map(t=>el('div',{className:'hint',style:'color:var(--orange)'}, '⚠️ '+t)));
+    if(w.text && w.text.trim()) $('#wustatus').replaceChildren(el('div',{className:'hint',style:'color:var(--green)'}, `✓ Read the listing: ${[F.dams?F.dams+' dams':'', F.bores?F.bores+(F.bores>1?' bores':' bore'):'', F.paddocks?F.paddocks+' paddocks':'', F.fenceType?'fence type':'', (F.structs||[]).length? (F.structs.length+' kinds of structures'):''].filter(Boolean).join(', ')||'nothing on water, fences or structures found'}. Check the "From the listing" notes under the write-up.`));
+    if(warn.length) $('#wustatus').append(...warn.map(t=>el('div',{className:'hint',style:'color:var(--orange)'}, '⚠️ '+t)));
     openWUDoc();
   }catch(err){ wuStatus('Could not create the write-up: '+err.message, true); }
   finally{ btn.disabled=false; }
@@ -2542,6 +2590,7 @@ async function wuCreate(){
 function autoGrow(t){ t.style.height='auto'; t.style.height=(t.scrollHeight+2)+'px'; }
 function openWUDoc(){ const w=wuGet(); if(!w||!w.paras) return; $('#wuview').style.display='flex'; drawWUDoc(); }
 function closeWUDoc(){ $('#wuview').style.display='none'; }
+async function wuLTImage(w){ const k='lt-'+w.id; if(wuImg[k]) return wuImg[k]; try{ const v=await idbGet('wult-'+w.id); if(v) wuImg[k]=v; }catch(e){} return wuImg[k]||null; }
 async function wuImage(w){ if(wuImg[w.id]) return wuImg[w.id]; try{ const v=await idbGet('wu-'+w.id); if(v) wuImg[w.id]=v; }catch(e){} return wuImg[w.id]||null; }
 function drawWUDoc(){
   const w=wuGet(), box=$('#wudoc'); if(!w||!w.paras){ box.replaceChildren(); return; }
@@ -2549,6 +2598,7 @@ function drawWUDoc(){
   const ed=(f, val, ph)=> el('div',{className:'ed',contentEditable:'true',spellcheck:true,'data-ph':ph||'',oninput:e=>{ w[f]=e.target.innerText.trim(); wuSave(); }}, val||'');
   const head = el('div',{className:'ed',contentEditable:'true',oninput:e=>{ w.head=e.target.innerText.trim(); wuSave(); }}, w.head!=null? w.head : wuHeadAuto(w));
   const img = el('img',{alt:'Boundary map'}); img.onload=()=>growAll(); wuImage(w).then(u=>{ if(u) img.src=u; else img.replaceWith(el('div',{className:'noimg'},'Map image not available. Use 📷 Snapshot instead.')); });
+  const ltImg = el('img',{alt:'Land type map',style:'width:100%;max-width:640px;display:block'}); const ltBox=el('div',{style:'display:none;margin-top:14px'}, el('div',{style:'background:#00213F;color:#fff;font-weight:700;padding:3px 8px;margin-bottom:6px'},'LAND TYPES'), ltImg); ltImg.onload=()=>{ ltBox.style.display=''; }; wuLTImage(w).then(u=>{ if(u) ltImg.src=u; });
   const paras = w.paras.map((t,i)=>{ const ta=el('textarea',{value:t,rows:1,oninput:e=>{ w.paras[i]=e.target.value; wuSave(); autoGrow(e.target); }}); setTimeout(()=>autoGrow(ta),0); return ta; });
   const comment = el('textarea',{value:w.comment||'',rows:2,placeholder:'Who bought it, why, and how the sale came about (e.g. purchased off market by a neighbouring landholder).',oninput:e=>{ w.comment=e.target.value; wuSave(); autoGrow(e.target); }}); setTimeout(()=>autoGrow(comment),0);
   calc.land=el('td',{className:'n'}); calc.tot=el('td',{className:'n tot'}); calc.tha=el('td',{className:'n tot'});
@@ -2580,16 +2630,17 @@ function drawWUDoc(){
   const a=w.auto||{}, F=w.facts||{};
   const src = el('div',{className:'wusrc'},
     el('b',null,'Worked out from the map'), el('ul',null,
-      el('li',null, 'Distances (radial, approximate): ', (a.towns||[]).map(x=>`${x.name} ${fmt(x.km,0)} km ${x.dir}`).join(' · ')),
+      el('li',null, 'Distances (straight line, approximate): ', (a.towns||[]).map(x=>`${x.name} ${fmt(x.km,0)} km ${x.dir}`).join(' · ')),
       el('li',null, 'Road access (OpenStreetMap): ', a.road? `${a.road.name} (${a.road.hw}${a.road.surface?', surface '+a.road.surface:''}), ${fmt(a.road.dm,0)} m from the boundary` : 'not found'),
       el('li',null, 'Lie of the land (Open-Meteo elevation): ', a.relief? `${a.relief.lo} to ${a.relief.hi} m above sea level, a ${a.relief.relief} m range` : 'not found'),
       el('li',null, 'Land types: ', a.ltSrc||'not found', (a.lt||[]).length? ' — '+(a.lt||[]).map(r=>`${r.name} ${fmt(r.ha,0)} ha`).join(', ') : ''),
+      el('li',null, 'Soils: ', (a.soils||[]).length? andList(a.soils)+(a.st==='NSW'?' (NSW Australian Soil Classification map)':' (from the land type names; QLD has no public soil map for this, so check it)') : 'not found, type them in'),
       el('li',null, 'Council: ', a.council||'not found', a.locality? ' · Locality: '+a.locality : ''),
       el('li',null, 'Lots: ', w.lotsDone||w.lots||''),
       w.link? el('li',null, 'Listing: ', el('a',{href:w.link,target:'_blank',rel:'noopener'}, w.link)) : null),
     ...[['fence','Fencing'],['water','Water'],['struct','Structures'],['dev','Development']].filter(([k])=>F.notes&&F.notes[k]&&F.notes[k].length).map(([k,l])=>
       el('details',null, el('summary',null, `From the listing: ${l} (${F.notes[k].length})`), el('ul',null, F.notes[k].map(s=>el('li',null,s))))));
-  box.replaceChildren(t, src);
+  box.replaceChildren(t, ltBox, src);
   growAll(); setTimeout(growAll, 300); if(wuRO){ wuRO.disconnect(); box.querySelectorAll('textarea').forEach(x=>wuRO.observe(x)); }
 }
 function growAll(){ document.querySelectorAll('#wudoc textarea').forEach(autoGrow); }
@@ -2626,9 +2677,9 @@ async function wuCopyImage(){ const w=wuGet(); const u=w&&await wuImage(w); if(!
   catch(e){ toast('This browser would not copy the image. Use Save map image instead.', true); } }
 async function wuSaveImage(){ const w=wuGet(); const u=w&&await wuImage(w); if(!u){ toast('No map image for this write-up', true); return; }
   const a=el('a',{href:u,download:`${safeName('sale-'+(w.no||'')+'-'+(w.name||w.addr||'map'))}.jpg`}); document.body.append(a); a.click(); setTimeout(()=>a.remove(),500); }
-async function wuPrint(){ const w=wuGet(); if(!w) return; const img=await wuImage(w);
+async function wuPrint(){ const w=wuGet(); if(!w) return; const img=await wuImage(w); const limg=await wuLTImage(w);
   const win=window.open('','_blank'); if(!win){ toast('Allow pop-ups to print the write-up', true); return; }
-  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Sale ${String(w.no||'').replace(/</g,'')}</title><style>@page{size:A4;margin:15mm}body{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${wuHTML(w, img)}</body></html>`);
+  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Sale ${String(w.no||'').replace(/</g,'')}</title><style>@page{size:A4;margin:15mm}body{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${wuHTML(w, img)}${limg? `<div style="page-break-before:always;font-family:Arial,sans-serif"><div style="background:#00213F;color:#fff;font-weight:bold;padding:3px 6px">LAND TYPES</div><img src="${limg}" style="width:680px;margin-top:6px"></div>` : ''}</body></html>`);
   win.document.close(); setTimeout(()=>{ try{ win.focus(); win.print(); }catch(e){} }, 600); }
 document.querySelectorAll('#pane-wu input, #pane-wu textarea').forEach(i=> i.addEventListener('input', wuOnInput));
 $('#wupick').onchange=e=>{ wuCur=e.target.value||null; store(WKEY+'-cur', wuCur); renderWU(); $('#wustatus').replaceChildren(); const w=wuGet(); if(w&&w.paras){ const p=props.find(x=>x.id===w.propId); if(p) zoomTo(p); openWUDoc(); } else closeWUDoc(); };
@@ -2637,7 +2688,8 @@ $('#wushow').onclick=openWUDoc;
 $('#wudel').onclick=async()=>{ const w=wuGet(); if(!w || !confirmSafe(`Delete the write-up for Sale ${w.no}${w.name?' ('+w.name+')':''}? The sale stays on the map.`)) return; wus=wus.filter(x=>x!==w); wuCur=null; wuSave(); try{ await idbDel('wu-'+w.id); }catch(e){} closeWUDoc(); renderWU(); };
 $('#wuclose').onclick=closeWUDoc;
 $('#wucopy').onclick=()=>{ const w=wuGet(); if(w) copyHTML(wuHTML(w), 'Write-up copied. Paste it into Word or Excel'); };
-$('#wucopyimg').onclick=wuCopyImage; $('#wusaveimg').onclick=wuSaveImage; $('#wuprint').onclick=wuPrint;
+$('#wucopyimg').onclick=wuCopyImage; $('#wusaveimg').onclick=wuSaveImage;
+$('#wultimg').onclick=async()=>{ const w=wuGet(); const u=w&&await wuLTImage(w); if(!u){ toast('No land type map for this write-up', true); return; } const a=el('a',{href:u,download:`${safeName('sale-'+(w.no||'')+'-'+(w.name||w.addr||'')+' land types')}.jpg`}); document.body.append(a); a.click(); setTimeout(()=>a.remove(),500); }; $('#wuprint').onclick=wuPrint;
 $('#wuredraft').onclick=()=>{ const w=wuGet(); if(!w || !confirmSafe('Re-draft the paragraphs? Changes you typed in them will be replaced.')) return; w.facts=listingFacts(w.text); w.paras=draftParas(w); w.head=null; wuSave(); drawWUDoc(); };
 
 /* ---------- init ---------- */
